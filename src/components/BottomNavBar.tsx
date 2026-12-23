@@ -7,6 +7,8 @@ export type MainNavTab = "home" | "dashboard" | "school" | "bridging" | "faculty
 interface NavItem {
   id: MainNavTab;
   label: string;
+  /** Shorter label used only on narrow viewports (<= 429px) to avoid crowding. */
+  shortLabel?: string;
   icon: React.ComponentType<{ className?: string }>;
   activeGradient: string;
   activeShadow: string;
@@ -29,6 +31,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     id: "dashboard",
     label: "Horumarkayga",
+    shortLabel: "Horumar",
     icon: BarChart3,
     activeGradient: "linear-gradient(135deg, #4189DD 0%, #FFC93C 130%)",
     activeShadow: "0 6px 18px rgba(65, 137, 221, 0.42)",
@@ -93,7 +96,7 @@ export function BottomNavBar({
       className="fixed bottom-0 inset-x-0 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[min(640px,94vw)] z-40 pointer-events-none"
     >
       <div
-        className={`pointer-events-auto grid grid-cols-6 gap-1 sm:gap-1.5 px-2 sm:px-2.5 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] sm:py-2 sm:rounded-2xl backdrop-blur-2xl border-t sm:border transition-colors ${
+        className={`pointer-events-auto grid grid-cols-6 gap-0.5 sm:gap-1.5 px-1.5 sm:px-2.5 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] sm:py-2 sm:rounded-2xl backdrop-blur-2xl border-t sm:border transition-colors ${
           darkMode
             ? "bg-[#06142B]/92 border-white/15 shadow-[0_-8px_28px_rgba(0,0,0,0.45)] sm:shadow-[0_16px_44px_rgba(0,0,0,0.55)]"
             : "bg-white/94 border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] sm:shadow-[0_14px_38px_rgba(15,23,42,0.14)]"
@@ -115,7 +118,7 @@ export function BottomNavBar({
               type="button"
               onClick={() => onSelect(item.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`relative min-h-[48px] sm:min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 px-1 cursor-pointer transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+              className={`relative min-h-[48px] sm:min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 px-0.5 cursor-pointer transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                 isActive
                   ? "text-white -translate-y-0.5"
                   : `${
@@ -132,7 +135,7 @@ export function BottomNavBar({
               }
             >
               <Icon
-                className={`w-[19px] h-[19px] sm:w-5 sm:h-5 shrink-0 transition-transform duration-200 ${
+                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
                   isActive ? "text-white scale-105" : item.inactiveIconClass
                 }`}
               />
@@ -141,7 +144,14 @@ export function BottomNavBar({
                   isActive ? "font-extrabold text-white" : "font-bold opacity-90"
                 }`}
               >
-                {displayLabel}
+                {item.shortLabel && item.id === "dashboard" ? (
+                  <>
+                    <span className="min-[430px]:hidden">{item.shortLabel}</span>
+                    <span className="hidden min-[430px]:inline">{displayLabel}</span>
+                  </>
+                ) : (
+                  displayLabel
+                )}
               </span>
             </button>
           );

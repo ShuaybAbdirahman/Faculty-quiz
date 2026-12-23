@@ -149,7 +149,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => onEnterSchool()}
-                className="text-start rounded-2xl px-3.5 py-2.5 bg-cyan-500/22 hover:bg-cyan-500/32 border border-cyan-300/40 transition-colors cursor-pointer"
+                className="text-start rounded-2xl px-3.5 py-2.5 bg-cyan-500/22 hover:bg-cyan-500/32 border border-white/12 transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#BAE6FD]">
                   <Calendar className="w-3.5 h-3.5 shrink-0" />
@@ -163,7 +163,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => onEnterBridging("exams")}
-                className="text-start rounded-2xl px-3.5 py-2.5 bg-emerald-500/22 hover:bg-emerald-500/32 border border-emerald-300/40 transition-colors cursor-pointer"
+                className="text-start rounded-2xl px-3.5 py-2.5 bg-emerald-500/22 hover:bg-emerald-500/32 border border-white/12 transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#A7F3D0]">
                   <Calendar className="w-3.5 h-3.5 shrink-0" />
@@ -193,9 +193,10 @@ export function HomeScreen({
           <div className="grid lg:grid-cols-3 gap-4">
             {/* 1. SCHOOL: Vibrant Ocean Cyan-Blue */}
             <article
-              className="animate-card-delay-1 relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 transition-transform duration-200 hover:-translate-y-1 shadow-lg border border-cyan-300/35"
+              className="animate-card-delay-1 lift relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-school"
               style={{
-                background: "linear-gradient(150deg, #0284C7 0%, #0EA5E9 48%, #1D4ED8 100%)",
+                background: "var(--track-school)",
+                borderColor: "var(--glass-border)",
               }}
             >
               <div className="space-y-3">
@@ -212,7 +213,7 @@ export function HomeScreen({
                 </div>
 
                 <div>
-                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white">
+                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white text-balance">
                     {tr("Form 4 (12 Maado)")}
                   </h3>
                 </div>
@@ -238,9 +239,10 @@ export function HomeScreen({
 
             {/* 2. DIYAARINTA JAAMACADDA: Vibrant Emerald-Teal */}
             <article
-              className="animate-card-delay-2 relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 transition-transform duration-200 hover:-translate-y-1 shadow-lg border border-emerald-300/35"
+              className="animate-card-delay-2 lift relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-jus"
               style={{
-                background: "linear-gradient(150deg, #059669 0%, #10B981 48%, #0F766E 100%)",
+                background: "var(--track-jus)",
+                borderColor: "var(--glass-border)",
               }}
             >
               <div className="space-y-3">
@@ -257,7 +259,7 @@ export function HomeScreen({
                 </div>
 
                 <div>
-                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white">
+                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white text-balance">
                     {tr("Diyaarinta Jaamacadda")}
                   </h3>
                 </div>
@@ -283,9 +285,10 @@ export function HomeScreen({
 
             {/* 3. UNIVERSITY: Royal Indigo-Violet */}
             <article
-              className="animate-card-delay-3 relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 transition-transform duration-200 hover:-translate-y-1 shadow-lg border border-violet-300/35"
+              className="animate-card-delay-3 lift relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-uni"
               style={{
-                background: "linear-gradient(150deg, #4F46E5 0%, #7C3AED 55%, #312E81 100%)",
+                background: "var(--track-uni)",
+                borderColor: "var(--glass-border)",
               }}
             >
               <div className="space-y-3">
@@ -302,7 +305,7 @@ export function HomeScreen({
                 </div>
 
                 <div>
-                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white">
+                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white text-balance">
                     {tr("Hagaha Kulliyadda")}
                   </h3>
                 </div>
@@ -330,7 +333,7 @@ export function HomeScreen({
           <button
             type="button"
             onClick={onOpenDashboard}
-            className={`rounded-3xl p-5 sm:p-6 text-start border flex flex-col justify-between gap-4 cursor-pointer transition-transform hover:-translate-y-0.5 ${
+            className={`lift rounded-3xl p-5 sm:p-6 text-start border flex flex-col justify-between gap-4 cursor-pointer ${
               darkMode
                 ? "bg-[#091E3E] border-[#4189DD]/30 text-white"
                 : "bg-white border-slate-200 text-slate-900 shadow-xs"
@@ -356,7 +359,7 @@ export function HomeScreen({
           <button
             type="button"
             onClick={onOpenRevision}
-            className="rounded-3xl p-5 sm:p-6 text-start text-white flex flex-col justify-between gap-4 cursor-pointer transition-transform hover:-translate-y-0.5 border border-amber-300/35 shadow-md"
+            className="lift rounded-3xl p-5 sm:p-6 text-start text-white flex flex-col justify-between gap-4 cursor-pointer border glow-gold"
             style={{
               background: "linear-gradient(140deg, #92400E 0%, #B45309 55%, #D97706 100%)",
             }}
@@ -389,9 +392,10 @@ export function HomeScreen({
         <section className="grid md:grid-cols-2 gap-4">
           {/* Unlock+ Hub Highlight Card: Warm Amber-Orange */}
           <div
-            className="rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border border-amber-300/35 shadow-md"
+            className="rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-gold"
             style={{
-              background: "linear-gradient(140deg, #B45309 0%, #D97706 52%, #EA580C 100%)",
+              background: "var(--track-gold)",
+              borderColor: "var(--glass-border)",
             }}
           >
             <div className="space-y-2">
@@ -400,7 +404,7 @@ export function HomeScreen({
                   <LockOpen className="w-4 h-4 text-[#FFE484]" />
                   <span>Unlock+ Hub</span>
                 </span>
-                <span className="text-xs font-extrabold text-[#FFE484] tabular-nums">Asbuucle · Bille · Sanadle</span>
+                <span className="px-2.5 py-1 rounded-full bg-[#FFC93C] text-[#0A1936] text-[11px] font-black tabular-nums whitespace-nowrap">Asbuucle · Bille · Sanadle</span>
               </div>
               <h3 className="font-head font-extrabold text-lg sm:text-xl leading-snug">
                 {tr("Khariidadaha, Jaamacadaha & Suuqa Shaqada")}

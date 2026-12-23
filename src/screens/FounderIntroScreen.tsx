@@ -59,7 +59,7 @@ export function FounderIntroScreen({ onContinue }: { onContinue: () => void }) {
           <button
             type="button"
             onClick={handleGo}
-            className="px-3 py-1.5 text-[15px] font-semibold text-white/85 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-white/25 bg-white/10 backdrop-blur-sm text-[15px] font-bold text-white/90 hover:bg-white/20 hover:text-white active:scale-[0.97] cursor-pointer transition-all duration-150"
           >
             {tr("Ka bood")}
           </button>
@@ -70,12 +70,12 @@ export function FounderIntroScreen({ onContinue }: { onContinue: () => void }) {
         </p>
 
         {/* Founder Portrait */}
-        <div className="mt-3 relative w-[160px] h-[160px] flex items-center justify-center animate-rise">
-          <div className="relative w-[152px] h-[152px] rounded-full bg-[#061D42] border-[3px] border-[#FFC93C] flex items-center justify-center shadow-lg">
+        <div className="mt-3 relative w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] flex items-center justify-center animate-rise">
+          <div className="relative w-[132px] h-[132px] sm:w-[152px] sm:h-[152px] rounded-full bg-[#061D42] border-[3px] border-[#FFC93C] flex items-center justify-center shadow-lg">
             <img
               src={founderPhotoDataUrl}
               alt="Eng. Shuayb Abdirahman"
-              className="w-[144px] h-[144px] rounded-full object-cover"
+              className="w-[124px] h-[124px] sm:w-[144px] sm:h-[144px] rounded-full object-cover"
             />
           </div>
           <div
@@ -102,7 +102,7 @@ export function FounderIntroScreen({ onContinue }: { onContinue: () => void }) {
             {tr("Soo dhawoow!")}
           </h2>
 
-          <p className="mt-3 text-[15.5px] leading-relaxed text-white/95 min-h-[120px]">
+          <p className="mt-3 text-[15.5px] leading-relaxed text-white/95 min-h-[320px] text-pretty">
             {fullText.slice(0, shown)}
           </p>
 
@@ -115,7 +115,7 @@ export function FounderIntroScreen({ onContinue }: { onContinue: () => void }) {
       </div>
 
       {/* Sticky Bottom CTA */}
-      <div className="relative z-10 max-w-[520px] w-full mx-auto px-5 pb-5 pt-1">
+      <div className="relative z-10 max-w-[520px] w-full mx-auto px-5 pb-5 pt-3">
         <button
           type="button"
           onClick={handleGo}

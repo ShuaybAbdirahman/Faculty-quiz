@@ -158,9 +158,6 @@ export function QuizScreen({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold opacity-70 tabular-nums hidden sm:inline">
-              {trf("Su’aal {a} / {b}", { a: pos + 1, b: total })}
-            </span>
             <button
               type="button"
               onClick={() => setDarkMode(!darkMode)}
@@ -248,7 +245,7 @@ export function QuizScreen({
                   type="button"
                   disabled={busy}
                   onClick={() => handleAnswer(j)}
-                  className={`w-full text-start p-4 rounded-2xl flex items-center gap-3.5 border transition-all duration-150 cursor-pointer active:scale-[0.99] ${
+                  className={`w-full text-start p-4 rounded-2xl flex items-center gap-3.5 border transition-all duration-150 cursor-pointer hover:-translate-y-px active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7BFF] ${
                     selected
                       ? darkMode
                         ? "bg-[#1D306E] border-[#6E8BFF] shadow-[0_4px_16px_rgba(93,123,255,0.25)]"
@@ -259,9 +256,9 @@ export function QuizScreen({
                   }`}
                 >
                   <span
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 transition-all duration-150 ${
                       selected
-                        ? "bg-[#3B5BDB] text-white"
+                        ? "bg-[#3B5BDB] text-white ring-2 ring-[#3B5BDB]/30"
                         : darkMode
                           ? "bg-white/10 text-white/90"
                           : "bg-white border border-slate-200 text-slate-700"
@@ -293,7 +290,7 @@ export function QuizScreen({
               type="button"
               disabled={busy}
               onClick={() => handleAnswer(-1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#5D7BFF] hover:bg-[#5D7BFF]/10 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#5D7BFF] dark:text-[#8CA8FF] hover:bg-[#5D7BFF]/10 border border-current/10 cursor-pointer transition-all duration-150 active:scale-[0.98]"
             >
               <SkipForward className="w-4 h-4" />
               <span>{tr("Ma hubo, ka bood")}</span>

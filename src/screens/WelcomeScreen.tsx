@@ -301,7 +301,7 @@ export function WelcomeScreen({
                         key={f.id}
                         type="button"
                         onClick={() => setPeekFaculty(f)}
-                        className="text-start rounded-2xl p-3 border border-white/15 hover:border-[#FFD86B]/65 flex items-center gap-2.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                        className="text-start rounded-2xl p-3 border border-white/12 hover:border-[#FFD86B]/65 flex items-center gap-2.5 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer"
                         style={{
                           background: `linear-gradient(135deg, ${hexToRgba(hex, 0.34)} 0%, ${hexToRgba(dark, 0.42)} 100%)`,
                         }}
@@ -313,10 +313,10 @@ export function WelcomeScreen({
                           <FacultyIcon faculty={f} size={20} />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-head font-bold text-[13px] text-white truncate">
+                          <div className="font-head font-bold text-[13px] leading-snug text-white line-clamp-2 text-balance">
                             {plainFacultyName(tx(f.name))}
                           </div>
-                          <div className="text-[11px] text-white/70 truncate">
+                          <div className="text-[11px] text-white/75 mt-0.5">
                             {f.depts.length} {tr("waaxood")}
                           </div>
                         </div>
@@ -341,7 +341,7 @@ export function WelcomeScreen({
             <button
               type="button"
               onClick={() => setSectionTab("faculties")}
-              className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-head font-bold cursor-pointer transition-all whitespace-nowrap ${
+              className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-head font-bold cursor-pointer transition-all duration-200 active:scale-[0.98] whitespace-nowrap ${
                 sectionTab === "faculties"
                   ? "bg-indigo-600 text-white shadow-sm"
                   : darkMode
@@ -354,7 +354,7 @@ export function WelcomeScreen({
             <button
               type="button"
               onClick={() => setSectionTab("reviews")}
-              className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-head font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap ${
+              className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-head font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all duration-200 active:scale-[0.98] whitespace-nowrap ${
                 sectionTab === "reviews"
                   ? "bg-indigo-600 text-white shadow-sm"
                   : darkMode
@@ -394,7 +394,7 @@ export function WelcomeScreen({
                     key={f.id}
                     type="button"
                     onClick={() => setPeekFaculty(f)}
-                    className={`group text-start rounded-2xl overflow-hidden border transition-all duration-200 hover:-translate-y-1 cursor-pointer ${
+                    className={`group text-start rounded-2xl overflow-hidden border transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] cursor-pointer ${
                       darkMode
                         ? "bg-[#121A30] border-white/10 hover:border-[#FFD86B]/50"
                         : "bg-white border-slate-200/90 hover:border-indigo-400 shadow-xs hover:shadow-md"
@@ -409,7 +409,7 @@ export function WelcomeScreen({
                       </div>
                     </div>
                     <div className="p-2.5 text-center">
-                      <div className="font-head font-bold text-[12.5px] leading-snug line-clamp-2">
+                      <div className="font-head font-bold text-[12.5px] leading-snug line-clamp-2 text-balance">
                         {plainFacultyName(tx(f.name))}
                       </div>
                     </div>
@@ -450,7 +450,7 @@ export function WelcomeScreen({
                   <FacultyIcon faculty={peekFaculty} size={26} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-head font-extrabold text-lg leading-tight truncate">
+                  <h3 className="font-head font-extrabold text-lg leading-snug line-clamp-2 text-balance">
                     {plainFacultyName(tx(peekFaculty.name))}
                   </h3>
                   <p className="text-xs text-white/80 truncate">{peekFaculty.en}</p>

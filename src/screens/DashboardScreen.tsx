@@ -146,7 +146,7 @@ export function DashboardScreen({
             {greeting}
             {firstName ? `, ${firstName}` : ""}
           </p>
-          <h2 className="font-head font-extrabold text-xl sm:text-2xl mt-1">
+          <h2 className="font-head font-extrabold text-xl sm:text-2xl mt-1 text-balance">
             {stats.hasActivity
               ? trf("Waxaad dhammaystirtay {n} imtixaan", { n: stats.totalExams })
               : tr("Ku soo dhaow HIRAAL - horumarkaagu halkan ayaa ka muuqan doona")}
@@ -259,7 +259,7 @@ export function DashboardScreen({
                   className="w-full text-start space-y-1.5 group"
                 >
                   <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="font-bold truncate">{s.subjectName}</span>
+                    <span className="font-bold leading-snug">{s.subjectName}</span>
                     <span className="text-xs font-bold tabular-nums opacity-80 shrink-0">
                       {trf("{avg}% · {n} imtixaan", { avg: s.averagePct, n: s.attempts })}
                     </span>
@@ -312,7 +312,7 @@ export function DashboardScreen({
               {stats.recentResults.map((r) => (
                 <li key={r.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
                   <div className="min-w-0">
-                    <div className="font-bold truncate">{r.subjectName}</div>
+                    <div className="font-bold leading-snug">{r.subjectName}</div>
                     <div className="text-xs opacity-65 tabular-nums">
                       {r.correctCount}/{r.totalQuestions} · {formatDurationClock(r.elapsedSec)} ·{" "}
                       {new Date(r.submittedAt).toLocaleDateString()}

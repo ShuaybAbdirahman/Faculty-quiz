@@ -110,7 +110,7 @@ export function BridgingPrepScreen({
                 <HiraalLogoMark size={20} />
               </div>
               <div className="min-w-0">
-                <h1 className="font-head font-extrabold text-[15px] sm:text-lg leading-tight truncate">
+                <h1 className="font-head font-extrabold text-[15px] sm:text-lg leading-tight">
                   Diyaarinta Jaamacadda (5 Maado)
                 </h1>
                 <p className="text-[11px] text-white/75 truncate">
