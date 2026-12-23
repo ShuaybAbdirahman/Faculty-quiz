@@ -368,8 +368,13 @@ function AppShell() {
     >
       <Suspense
         fallback={
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="w-10 h-10 rounded-full border-4 border-white/15 border-t-[#4189DD] animate-spin" aria-label="Loading" />
+          <div className="min-h-screen flex flex-col items-center justify-center px-6" aria-label="Loading">
+            <div className="w-full max-w-md space-y-3 animate-pulse">
+              <div className="h-4 w-40 rounded-full bg-current opacity-15 mx-auto" />
+              <div className="h-8 w-72 max-w-full rounded-2xl bg-current opacity-15 mx-auto" />
+              <div className="h-40 w-full rounded-3xl bg-current opacity-10" />
+              <div className="h-12 w-full rounded-2xl bg-current opacity-15" />
+            </div>
           </div>
         }
       >

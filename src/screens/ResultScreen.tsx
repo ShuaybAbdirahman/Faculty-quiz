@@ -390,7 +390,7 @@ export function ResultScreen({
                 <div className="text-[11px] font-bold uppercase tracking-wider opacity-65">
                   {tr("Kulliyadda kugu habboon waa")}
                 </div>
-                <div className="font-head font-extrabold text-[15px] sm:text-base truncate">
+                <div className="font-head font-extrabold text-[15px] sm:text-base leading-snug line-clamp-2 text-balance">
                   {plainFacultyName(tx(top[0].f.name))}
                 </div>
               </div>
