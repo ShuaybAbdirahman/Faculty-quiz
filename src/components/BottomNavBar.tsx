@@ -1,8 +1,8 @@
 import React from "react";
-import { BookOpen, Crown, GraduationCap, Home, Target } from "lucide-react";
+import { BarChart3, BookOpen, Crown, GraduationCap, Home, Target } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
-export type MainNavTab = "home" | "school" | "bridging" | "faculty_home" | "pro_hub";
+export type MainNavTab = "home" | "dashboard" | "school" | "bridging" | "faculty_home" | "pro_hub";
 
 interface NavItem {
   id: MainNavTab;
@@ -25,6 +25,16 @@ const NAV_ITEMS: NavItem[] = [
     inactiveIconClass: "text-[#2563EB] dark:text-[#60A5FA]",
     hoverTintClass: "hover:bg-blue-500/10",
     dotColor: "#60A5FA",
+  },
+  {
+    id: "dashboard",
+    label: "Horumarkayga",
+    icon: BarChart3,
+    activeGradient: "linear-gradient(135deg, #4189DD 0%, #FFC93C 130%)",
+    activeShadow: "0 6px 18px rgba(65, 137, 221, 0.42)",
+    inactiveIconClass: "text-[#4189DD] dark:text-[#7CB7FF]",
+    hoverTintClass: "hover:bg-blue-500/10",
+    dotColor: "#7CB7FF",
   },
   {
     id: "school",
@@ -80,11 +90,10 @@ export function BottomNavBar({
   return (
     <nav
       aria-label="Qeybaha Waaweyn"
-      dir="ltr"
       className="fixed bottom-0 inset-x-0 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[min(640px,94vw)] z-40 pointer-events-none"
     >
       <div
-        className={`pointer-events-auto grid grid-cols-5 gap-1 sm:gap-1.5 px-2 sm:px-2.5 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] sm:py-2 sm:rounded-2xl backdrop-blur-2xl border-t sm:border transition-colors ${
+        className={`pointer-events-auto grid grid-cols-6 gap-1 sm:gap-1.5 px-2 sm:px-2.5 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] sm:py-2 sm:rounded-2xl backdrop-blur-2xl border-t sm:border transition-colors ${
           darkMode
             ? "bg-[#06142B]/92 border-white/15 shadow-[0_-8px_28px_rgba(0,0,0,0.45)] sm:shadow-[0_16px_44px_rgba(0,0,0,0.55)]"
             : "bg-white/94 border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] sm:shadow-[0_14px_38px_rgba(15,23,42,0.14)]"

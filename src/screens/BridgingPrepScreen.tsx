@@ -8,6 +8,7 @@ import {
   Lightbulb,
   Lock,
   LockOpen,
+  Sparkles,
   Target,
   Trophy,
   UploadCloud,
@@ -23,6 +24,8 @@ import { HiraalLogoMark } from "../components/ModernUI";
 import { ProContentShield } from "../components/ProContentShield";
 import { ReadinessTracker, SomaliaChallengesHub } from "../components/ProHubContent";
 import { PredictExamGateCard, PredictExamRunner } from "../components/PredictExamRunner";
+import { SamplePracticeRunner } from "../components/SamplePracticeRunner";
+import { getSamplePractice } from "../data/samplePracticeData";
 import { PredictRankingBoard } from "../components/PredictRankingBoard";
 import { saveLocalPredictScore } from "../lib/predictRanking";
 import { submitPredictRanking } from "../lib/api";
@@ -43,7 +46,7 @@ export function BridgingPrepScreen({
   const { hasBridgeAccess, proJusActive, proLevel, hasProLevel, deviceId, userName } = useApp();
   const [section, setSection] = useState<BridgingSectionTab>(initialSection);
   const [subjectId, setSubjectId] = useState<string>(bridgeSubjects[0].id);
-  const [examSubTab, setExamSubTab] = useState<"pdfs" | "predict">("pdfs");
+  const [examSubTab, setExamSubTab] = useState<"pdfs" | "predict" | "sample">("pdfs");
 
   const activeTrack = bridgeExamTracks[0];
   const activeSubject = bridgeSubjects.find((s) => s.id === subjectId) ?? bridgeSubjects[0];
@@ -273,7 +276,7 @@ export function BridgingPrepScreen({
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 max-w-md">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-w-lg">
                 <button
                   type="button"
                   onClick={() => setExamSubTab("pdfs")}
@@ -285,6 +288,18 @@ export function BridgingPrepScreen({
                 >
                   <FileText className="w-4 h-4" />
                   <span>PDF-yada (Free)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExamSubTab("sample")}
+                  className={`px-3.5 py-2.5 rounded-xl text-xs font-extrabold border inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    examSubTab === "sample"
+                      ? "bg-white text-[#06212C] border-white shadow-sm"
+                      : "bg-white/[0.08] text-white border-white/20 hover:bg-white/15"
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Tijaabo Bilaash</span>
                 </button>
                 <button
                   type="button"
@@ -301,7 +316,19 @@ export function BridgingPrepScreen({
               </div>
             </div>
 
-            {examSubTab === "pdfs" ? (
+            {examSubTab === "sample" ? (
+              <div className="animate-pro-enter">
+                <SamplePracticeRunner
+                  scope="jus"
+                  subjectId={activeSubject.id}
+                  subjectName={activeSubject.name}
+                  questions={getSamplePractice(activeSubject.id)}
+                  durationMin={10}
+                  defaultStudentName={userName}
+                  onCompleted={handleRecordJusScore}
+                />
+              </div>
+            ) : examSubTab === "pdfs" ? (
               <div className="rounded-3xl p-6 sm:p-8 border border-white/20 bg-white/[0.07] text-center space-y-3 animate-pro-enter">
                 <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 flex items-center justify-center">
                   <UploadCloud className="w-6 h-6" />
@@ -340,6 +367,11 @@ export function BridgingPrepScreen({
                   questions={activeSubject.predictQuestions}
                   defaultStudentName={userName}
                   onExamCompleted={handleRecordJusScore}
+                  revisionContext={{
+                    scope: "jus",
+                    subjectId: activeSubject.id,
+                    subjectName: activeSubject.name,
+                  }}
                 />
               </ProContentShield>
             )}

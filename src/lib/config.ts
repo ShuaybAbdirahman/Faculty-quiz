@@ -1,3 +1,10 @@
+// NOTE: The Supabase URL and publishable (anon) key below are intentionally
+// public: they are shipped to every visitor's browser by design and are
+// protected by Row Level Security plus SECURITY DEFINER RPC functions on the
+// server (see backend/readme.md). Never put a service_role key or any secret
+// here. The fallback values exist so the GitHub Pages build works without
+// CI secrets; override with VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY when
+// deploying elsewhere.
 export const supabaseUrl: string =
   import.meta.env.VITE_SUPABASE_URL || "https://dmwhyltkdjvnehyhtjak.supabase.co";
 

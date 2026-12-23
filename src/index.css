@@ -270,6 +270,35 @@
   transition-duration: 0.001ms !important;
 }
 
+/* Keyboard users always get a visible focus indicator. */
+:focus-visible {
+  outline: 2px solid #4189dd;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.dark :focus-visible {
+  outline-color: #7cb7ff;
+}
+
+/* Respect the OS-level reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hero-shine-text {
+    color: #ffffff;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+  }
+}
+
 .no-anim .hero-shine-text {
   color: #ffffff;
   background: none;

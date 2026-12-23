@@ -1,14 +1,17 @@
 import React, { useMemo, useState } from "react";
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
   Calendar,
   FileText,
+  Flame,
   GraduationCap,
   Image as ImageIcon,
   LockOpen,
   MessageSquareText,
   Moon,
+  RefreshCw,
   Settings,
   ShieldCheck,
   Sun,
@@ -18,6 +21,8 @@ import { useApp } from "../context/AppContext";
 import { Footer, HiraalBrandIcon, SomaliStarIcon } from "../components/ModernUI";
 import { HeroSpotlightTicker } from "../components/HeroSpotlightTicker";
 import { PromoPosterModal } from "../components/PromoPosterModal";
+import { getDueRevisionItems, readRevisionItems } from "../lib/revision";
+import { readLocalPredictRankings } from "../lib/predictRanking";
 import type { HubTab } from "./ProHubScreen";
 import type { BridgingSectionTab } from "./BridgingPrepScreen";
 
@@ -35,6 +40,8 @@ export function HomeScreen({
   onOpenProHub,
   onOpenSettings,
   onOpenReviews,
+  onOpenDashboard,
+  onOpenRevision,
 }: {
   onEnterSchool: (subjectId?: string) => void;
   onEnterBridging: (section?: BridgingSectionTab) => void;
@@ -42,15 +49,27 @@ export function HomeScreen({
   onOpenProHub: (tab?: HubTab, facultyId?: string) => void;
   onOpenSettings: () => void;
   onOpenReviews: () => void;
+  onOpenDashboard: () => void;
+  onOpenRevision: () => void;
 }) {
-  const { darkMode, setDarkMode, tr, proAnyActive } = useApp();
+  const { darkMode, setDarkMode, tr, trf, proAnyActive } = useApp();
   const [promoOpen, setPromoOpen] = useState(false);
 
   const juneDays = useMemo(() => daysUntil(2027, 5, 1), []);
   const octDays = useMemo(() => daysUntil(2027, 9, 1), []);
+  const revisionDueCount = useMemo(
+    () => getDueRevisionItems(readRevisionItems(localStorage)).length,
+    []
+  );
+  const hasLocalResults = useMemo(
+    () =>
+      readLocalPredictRankings(localStorage, "school").length > 0 ||
+      readLocalPredictRankings(localStorage, "jus").length > 0,
+    []
+  );
 
   return (
-    <div dir="ltr" className="min-h-screen flex flex-col pb-24 sm:pb-28">
+    <div className="min-h-screen flex flex-col pb-24 sm:pb-28">
       {/* Compact Somalia Flag Blue Top Hero */}
       <section
         className="relative overflow-hidden text-white border-b border-white/15"
@@ -121,7 +140,7 @@ export function HomeScreen({
                   className="font-head font-extrabold text-[26px] sm:text-[34px] leading-[1.12] tracking-tight text-white"
                   style={{ textWrap: "balance" }}
                 >
-                  HIRAAL: <span className="text-[#FFE484]">School, Diyaarinta Jaamacadda &amp; University</span>
+                  HIRAAL: <span className="text-[#FFE484]">{tr("School, Diyaarinta Jaamacadda & University")}</span>
                 </h1>
               </div>
             </div>
@@ -137,7 +156,7 @@ export function HomeScreen({
                   <span>School · June 2027</span>
                 </div>
                 <div className="font-head font-extrabold text-sm sm:text-base text-white tabular-nums mt-0.5">
-                  {juneDays} Maalmood
+                  {juneDays} {tr("Maalmood")}
                 </div>
               </button>
 
@@ -151,7 +170,7 @@ export function HomeScreen({
                   <span>Diyaarinta · Oct 2027</span>
                 </div>
                 <div className="font-head font-extrabold text-sm sm:text-base text-white tabular-nums mt-0.5">
-                  {octDays} Maalmood
+                  {octDays} {tr("Maalmood")}
                 </div>
               </button>
             </div>
@@ -164,10 +183,10 @@ export function HomeScreen({
         <section id="qeybaha-waaweyn" className="space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-head font-extrabold text-lg sm:text-xl tracking-tight">
-              Qeybaha Waaweyn
+              {tr("Qeybaha Waaweyn")}
             </h2>
             <span className="text-xs font-medium opacity-70">
-              3 Qeybood
+              {tr("3 Qeybood")}
             </span>
           </div>
 
@@ -194,14 +213,14 @@ export function HomeScreen({
 
                 <div>
                   <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white">
-                    Form 4 (12 Maado)
+                    {tr("Form 4 (12 Maado)")}
                   </h3>
                 </div>
 
                 <div className="pt-2.5 border-t border-white/20 flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1.5 text-white/90">
                     <FileText className="w-3.5 h-3.5" />
-                    <span>PDFs Free</span>
+                    <span>{tr("PDFs Free")}</span>
                   </span>
                   <span className="font-extrabold text-[#FFE484] tabular-nums">Rukun $0.25+ · Total -20%</span>
                 </div>
@@ -212,7 +231,7 @@ export function HomeScreen({
                 onClick={() => onEnterSchool()}
                 className="w-full min-h-[46px] rounded-2xl bg-white hover:bg-cyan-50 text-[#073B6F] font-head font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm whitespace-nowrap"
               >
-                <span>Gal School</span>
+                <span>{tr("Gal School")}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </article>
@@ -239,7 +258,7 @@ export function HomeScreen({
 
                 <div>
                   <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white">
-                    Diyaarinta Jaamacadda
+                    {tr("Diyaarinta Jaamacadda")}
                   </h3>
                 </div>
 
@@ -257,7 +276,7 @@ export function HomeScreen({
                 onClick={() => onEnterBridging("exams")}
                 className="w-full min-h-[46px] rounded-2xl bg-white hover:bg-emerald-50 text-[#064E3B] font-head font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm whitespace-nowrap"
               >
-                <span>Gal Diyaarinta</span>
+                <span>{tr("Gal Diyaarinta")}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </article>
@@ -284,7 +303,7 @@ export function HomeScreen({
 
                 <div>
                   <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white">
-                    Hagaha Kulliyadda
+                    {tr("Hagaha Kulliyadda")}
                   </h3>
                 </div>
 
@@ -299,11 +318,71 @@ export function HomeScreen({
                 onClick={onEnterFacultyGuide}
                 className="w-full min-h-[46px] rounded-2xl bg-[#FFC93C] hover:bg-[#FFD55A] text-[#0A1936] font-head font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm whitespace-nowrap"
               >
-                <span>Gal Jaamacad</span>
+                <span>{tr("Gal Jaamacad")}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </article>
           </div>
+        </section>
+
+        {/* Progress & Revision strip (real local data only) */}
+        <section className="grid md:grid-cols-2 gap-4">
+          <button
+            type="button"
+            onClick={onOpenDashboard}
+            className={`rounded-3xl p-5 sm:p-6 text-start border flex flex-col justify-between gap-4 cursor-pointer transition-transform hover:-translate-y-0.5 ${
+              darkMode
+                ? "bg-[#091E3E] border-[#4189DD]/30 text-white"
+                : "bg-white border-slate-200 text-slate-900 shadow-xs"
+            }`}
+          >
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#165FB8] dark:text-[#7CB7FF]">
+                <BarChart3 className="w-4 h-4 shrink-0" />
+                <span>{tr("Horumarkayga")}</span>
+              </div>
+              <h3 className="font-head font-extrabold text-lg sm:text-xl leading-snug">
+                {hasLocalResults
+                  ? tr("Eeg celceliskaaga, xiriirka iyo mawduucyada daciifka ah")
+                  : tr("Bilow tijaabada bilaashka ah si aad u hesho falanqayn shaqsiyeysan")}
+              </h3>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#165FB8] dark:text-[#7CB7FF]">
+              <span>{tr("Fur Horumarka")}</span>
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenRevision}
+            className="rounded-3xl p-5 sm:p-6 text-start text-white flex flex-col justify-between gap-4 cursor-pointer transition-transform hover:-translate-y-0.5 border border-amber-300/35 shadow-md"
+            style={{
+              background: "linear-gradient(140deg, #92400E 0%, #B45309 55%, #D97706 100%)",
+            }}
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-100">
+                  <RefreshCw className="w-4 h-4 text-[#FFE484]" />
+                  <span>{tr("Dib-u-eegista Caqliga leh")}</span>
+                </span>
+                {revisionDueCount > 0 && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFC93C] text-[#0A1936] text-[11px] font-black tabular-nums">
+                    <Flame className="w-3.5 h-3.5" />
+                    {trf("{n} maanta", { n: revisionDueCount })}
+                  </span>
+                )}
+              </div>
+              <h3 className="font-head font-extrabold text-lg sm:text-xl leading-snug">
+                {tr("Su'aalaha khaladaa si joogto ah u dib u eeg")}
+              </h3>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FFE484]">
+              <span>{tr("Fur Dib-u-eegista")}</span>
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </button>
         </section>
 
         {/* Clean 2-Column Utility Row */}
@@ -324,7 +403,7 @@ export function HomeScreen({
                 <span className="text-xs font-extrabold text-[#FFE484] tabular-nums">Asbuucle · Bille · Sanadle</span>
               </div>
               <h3 className="font-head font-extrabold text-lg sm:text-xl leading-snug">
-                Khariidadaha, Jaamacadaha &amp; Suuqa Shaqada
+                {tr("Khariidadaha, Jaamacadaha & Suuqa Shaqada")}
               </h3>
             </div>
             <button
@@ -332,7 +411,7 @@ export function HomeScreen({
               onClick={() => onOpenProHub("roadmaps")}
               className="w-full sm:w-auto self-start min-h-[44px] px-5 rounded-xl bg-white hover:bg-amber-50 text-[#7C2D12] font-head font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
             >
-              <span>Fur Unlock+ Hub</span>
+              <span>{tr("Fur Unlock+ Hub")}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

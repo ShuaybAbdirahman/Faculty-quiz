@@ -1,25 +1,64 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { faculties, type Faculty } from "./data/quizData";
 import type { ProBillingCycle, ProItemKey } from "./lib/proSecurity";
 import { backendEnabled } from "./lib/config";
 import { AppProvider, useApp } from "./context/AppContext";
 import { HomeScreen } from "./screens/HomeScreen";
-import { SchoolForm4Screen } from "./screens/SchoolForm4Screen";
-import { BridgingPrepScreen, type BridgingSectionTab } from "./screens/BridgingPrepScreen";
-import { WelcomeScreen } from "./screens/WelcomeScreen";
-import { FounderIntroScreen } from "./screens/FounderIntroScreen";
-import { QuizScreen, type QuizOutcome } from "./screens/QuizScreen";
-import { ResultScreen } from "./screens/ResultScreen";
-import { CompareScreen } from "./screens/CompareScreen";
-import { SettingsScreen } from "./screens/SettingsScreen";
-import { ReviewsScreen } from "./screens/ReviewsScreen";
-import { ProGuideScreen } from "./screens/ProGuideScreen";
-import { ProPaywallScreen, type ProPlanType } from "./screens/ProPaywallScreen";
-import { ProHubScreen, type HubTab } from "./screens/ProHubScreen";
 import { BottomNavBar, type MainNavTab } from "./components/BottomNavBar";
+import type { BridgingSectionTab } from "./screens/BridgingPrepScreen";
+import type { HubTab } from "./screens/ProHubScreen";
+import type { ProPlanType } from "./screens/ProPaywallScreen";
+import type { QuizOutcome } from "./screens/QuizScreen";
+
+// Heavy screens are lazy-loaded so the initial Home bundle stays small.
+// Chunks are cached after first visit, so back-and-forth navigation is instant.
+const SchoolForm4Screen = React.lazy(() =>
+  import("./screens/SchoolForm4Screen").then((m) => ({ default: m.SchoolForm4Screen }))
+);
+const BridgingPrepScreen = React.lazy(() =>
+  import("./screens/BridgingPrepScreen").then((m) => ({ default: m.BridgingPrepScreen }))
+);
+const WelcomeScreen = React.lazy(() =>
+  import("./screens/WelcomeScreen").then((m) => ({ default: m.WelcomeScreen }))
+);
+const FounderIntroScreen = React.lazy(() =>
+  import("./screens/FounderIntroScreen").then((m) => ({ default: m.FounderIntroScreen }))
+);
+const QuizScreen = React.lazy(() =>
+  import("./screens/QuizScreen").then((m) => ({ default: m.QuizScreen }))
+);
+const ResultScreen = React.lazy(() =>
+  import("./screens/ResultScreen").then((m) => ({ default: m.ResultScreen }))
+);
+const CompareScreen = React.lazy(() =>
+  import("./screens/CompareScreen").then((m) => ({ default: m.CompareScreen }))
+);
+const SettingsScreen = React.lazy(() =>
+  import("./screens/SettingsScreen").then((m) => ({ default: m.SettingsScreen }))
+);
+const ReviewsScreen = React.lazy(() =>
+  import("./screens/ReviewsScreen").then((m) => ({ default: m.ReviewsScreen }))
+);
+const ProGuideScreen = React.lazy(() =>
+  import("./screens/ProGuideScreen").then((m) => ({ default: m.ProGuideScreen }))
+);
+const ProPaywallScreen = React.lazy(() =>
+  import("./screens/ProPaywallScreen").then((m) => ({ default: m.ProPaywallScreen }))
+);
+const ProHubScreen = React.lazy(() =>
+  import("./screens/ProHubScreen").then((m) => ({ default: m.ProHubScreen }))
+);
+const DashboardScreen = React.lazy(() =>
+  import("./screens/DashboardScreen").then((m) => ({ default: m.DashboardScreen }))
+);
+const RevisionScreen = React.lazy(() =>
+  import("./screens/RevisionScreen").then((m) => ({ default: m.RevisionScreen }))
+);
 
 type Route =
   | { name: "home" }
+  | { name: "dashboard" }
+  | { name: "revision" }
   | { name: "school"; subjectId?: string }
   | { name: "bridging"; section?: BridgingSectionTab }
   | { name: "faculty_home" }
@@ -81,6 +120,9 @@ function AppShell() {
       case "home":
         setStack([{ name: "home" }]);
         break;
+      case "dashboard":
+        setStack([{ name: "home" }, { name: "dashboard" }]);
+        break;
       case "school":
         setStack([{ name: "home" }, { name: "school" }]);
         break;
@@ -98,6 +140,7 @@ function AppShell() {
 
   const mainNavTab: MainNavTab | null =
     current.name === "home" ||
+    current.name === "dashboard" ||
     current.name === "school" ||
     current.name === "bridging" ||
     current.name === "faculty_home" ||
@@ -116,8 +159,24 @@ function AppShell() {
           onOpenProHub={(tab, facultyId) => push({ name: "pro_hub", tab, facultyId })}
           onOpenSettings={() => push({ name: "settings" })}
           onOpenReviews={() => push({ name: "reviews" })}
+          onOpenDashboard={() => push({ name: "dashboard" })}
+          onOpenRevision={() => push({ name: "revision" })}
         />
       );
+      break;
+    case "dashboard":
+      screen = (
+        <DashboardScreen
+          onBack={pop}
+          onOpenSchool={(subjectId) => push({ name: "school", subjectId })}
+          onOpenBridging={(section) => push({ name: "bridging", section })}
+          onOpenRevision={() => push({ name: "revision" })}
+          onOpenFacultyGuide={() => push({ name: "faculty_home" })}
+        />
+      );
+      break;
+    case "revision":
+      screen = <RevisionScreen onBack={pop} />;
       break;
     case "school":
       screen = (
@@ -307,7 +366,15 @@ function AppShell() {
         darkMode ? "bg-[#051428] text-[#EEF5FF]" : "bg-[#F1F6FD] text-[#081A33]"
       }`}
     >
-      {screen}
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full border-4 border-white/15 border-t-[#4189DD] animate-spin" aria-label="Loading" />
+          </div>
+        }
+      >
+        {screen}
+      </Suspense>
       {mainNavTab && <BottomNavBar activeTab={mainNavTab} onSelect={handleSelectMainTab} />}
     </div>
   );
