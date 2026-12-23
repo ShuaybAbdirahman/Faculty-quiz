@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { OfficialExamBlueprint, PredictQuestion } from "../data/schoolForm4Data";
+import { saveMissedQuestions, type RevisionScope } from "../lib/revision";
 
 export function PredictExamGateCard({
   title,
@@ -140,6 +141,7 @@ export function PredictExamRunner({
   questions,
   defaultStudentName = "",
   onExamCompleted,
+  revisionContext,
 }: {
   title: string;
   durationMin: number;
@@ -154,8 +156,12 @@ export function PredictExamRunner({
     elapsedSec: number;
     studentName: string;
   }) => void;
+  /** When set, incorrectly answered questions are saved to Smart Revision. */
+  revisionContext?: { scope: RevisionScope; subjectId: string; subjectName: string };
 }) {
   const [phase, setPhase] = useState<"ready" | "active" | "done">("ready");
+  const [activeQuestions, setActiveQuestions] = useState<PredictQuestion[]>(questions);
+  const [runKind, setRunKind] = useState<"full" | "retry">("full");
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [secondsLeft, setSecondsLeft] = useState(durationMin * 60);
@@ -165,12 +171,14 @@ export function PredictExamRunner({
 
   useEffect(() => {
     setPhase("ready");
+    setActiveQuestions(questions);
+    setRunKind("full");
     setIdx(0);
     setAnswers({});
     setSecondsLeft(durationMin * 60);
     setRecordedToRanking(false);
     recordedOnceRef.current = false;
-  }, [title, durationMin]);
+  }, [title, durationMin, questions]);
 
   useEffect(() => {
     if (defaultStudentName && !studentName) {
@@ -191,22 +199,49 @@ export function PredictExamRunner({
   }, [phase, secondsLeft]);
 
   useEffect(() => {
-    if (phase !== "done" || recordedOnceRef.current || questions.length === 0) return;
+    if (phase !== "done" || recordedOnceRef.current || activeQuestions.length === 0) return;
     recordedOnceRef.current = true;
-    const correctCount = questions.filter((q) => answers[q.id] === q.correctIndex).length;
-    const scorePct = Math.round((correctCount / questions.length) * 100);
+    const correctCount = activeQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
+    const scorePct = Math.round((correctCount / activeQuestions.length) * 100);
     const elapsedSec = Math.max(1, durationMin * 60 - secondsLeft);
-    if (onExamCompleted) {
+    if (revisionContext) {
+      const missed = activeQuestions
+        .filter((q) => answers[q.id] !== q.correctIndex)
+        .map((q) => ({
+          scope: revisionContext.scope,
+          subjectId: revisionContext.subjectId,
+          subjectName: revisionContext.subjectName,
+          questionId: q.id,
+          topic: q.topic,
+          prompt: q.prompt,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          chosenIndex: answers[q.id],
+        }));
+      if (missed.length > 0) saveMissedQuestions(localStorage, missed);
+    }
+    if (runKind === "full" && onExamCompleted) {
       onExamCompleted({
         correctCount,
-        totalQuestions: questions.length,
+        totalQuestions: activeQuestions.length,
         scorePct,
         elapsedSec,
         studentName: studentName.trim() || "Arday",
       });
       setRecordedToRanking(true);
     }
-  }, [phase, questions, answers, durationMin, secondsLeft, onExamCompleted, studentName]);
+  }, [
+    phase,
+    activeQuestions,
+    answers,
+    durationMin,
+    secondsLeft,
+    onExamCompleted,
+    studentName,
+    runKind,
+    revisionContext,
+  ]);
 
   if (questions.length === 0) {
     return (
@@ -240,7 +275,11 @@ export function PredictExamRunner({
     );
   }
 
-  const startExam = () => {
+  const startExam = (retryMissed = false) => {
+    const missed = activeQuestions.filter((q) => answers[q.id] !== q.correctIndex);
+    const next = retryMissed && missed.length > 0 ? missed : questions;
+    setActiveQuestions(next);
+    setRunKind(retryMissed && missed.length > 0 ? "retry" : "full");
     setAnswers({});
     setIdx(0);
     setSecondsLeft(durationMin * 60);
@@ -292,7 +331,7 @@ export function PredictExamRunner({
 
         <button
           type="button"
-          onClick={startExam}
+          onClick={() => startExam(false)}
           className="w-full sm:w-auto px-7 h-12 rounded-2xl bg-[#4189DD] hover:bg-[#5CA2F2] text-white font-head font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           <Play className="w-4 h-4 fill-white" />
@@ -303,8 +342,21 @@ export function PredictExamRunner({
   }
 
   if (phase === "done") {
-    const correctCount = questions.filter((q) => answers[q.id] === q.correctIndex).length;
-    const pct = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
+    const correctCount = activeQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
+    const pct = activeQuestions.length > 0 ? Math.round((correctCount / activeQuestions.length) * 100) : 0;
+    const elapsedSec = Math.max(1, durationMin * 60 - secondsLeft);
+    const missedQuestions = activeQuestions.filter((q) => answers[q.id] !== q.correctIndex);
+    const topicStats = Array.from(
+      activeQuestions.reduce((map, q) => {
+        const entry = map.get(q.topic) ?? { topic: q.topic, correct: 0, total: 0 };
+        entry.total += 1;
+        if (answers[q.id] === q.correctIndex) entry.correct += 1;
+        map.set(q.topic, entry);
+        return map;
+      }, new Map<string, { topic: string; correct: number; total: number }>())
+    ).map(([, v]) => ({ ...v, pct: Math.round((v.correct / Math.max(1, v.total)) * 100) }));
+    topicStats.sort((a, b) => a.pct - b.pct || b.total - a.total);
+    const weakestTopic = topicStats.find((t) => t.pct < 100) ?? topicStats[0];
     const gradeLabel =
       pct >= 85
         ? "Heer Sare (A)"
@@ -324,7 +376,7 @@ export function PredictExamRunner({
             </div>
             <h3 className="font-head font-extrabold text-2xl text-white">{title}</h3>
             <p className="text-sm text-white/80 tabular-nums">
-              Waxaad saxday <strong>{correctCount}</strong> / <strong>{questions.length}</strong> · Darajada: <strong className="text-[#FFD86B]">{gradeLabel}</strong>
+              Waxaad saxday <strong>{correctCount}</strong> / <strong>{activeQuestions.length}</strong> · Darajada: <strong className="text-[#FFD86B]">{gradeLabel}</strong> · Waqtiga: <strong>{Math.floor(elapsedSec / 60)}m {String(elapsedSec % 60).padStart(2, "0")}s</strong>
             </p>
             {recordedToRanking && (
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 pt-0.5">
@@ -341,7 +393,7 @@ export function PredictExamRunner({
             </div>
             <button
               type="button"
-              onClick={startExam}
+              onClick={() => startExam(false)}
               className="h-12 px-4 rounded-2xl bg-[#4189DD] hover:bg-[#5CA2F2] text-white font-head font-extrabold text-xs inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
@@ -350,8 +402,55 @@ export function PredictExamRunner({
           </div>
         </div>
 
+        {/* Exam Analytics: time, topic breakdown, weak topics and retry */}
+        {topicStats.length > 0 && (
+          <section className="rounded-3xl p-5 sm:p-6 border border-white/15 bg-[#072047]/90 space-y-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <h4 className="font-head font-extrabold text-base sm:text-lg text-white">Falanqaynta Natiijada</h4>
+              <span className="text-xs font-bold text-white/70 tabular-nums">
+                Waqtiga la isticmaalay: {Math.floor(elapsedSec / 60)}m {String(elapsedSec % 60).padStart(2, "0")}s
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {topicStats.map((t) => (
+                <div key={t.topic} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span className="font-bold text-white/90">{t.topic}</span>
+                    <span className={`font-bold tabular-nums ${t.pct < 100 ? "text-rose-300" : "text-emerald-300"}`}>
+                      {t.correct}/{t.total} · {t.pct}%
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${t.pct < 100 ? "bg-rose-400" : "bg-emerald-400"}`}
+                      style={{ width: `${t.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {weakestTopic && weakestTopic.pct < 100 && (
+              <p className="rounded-xl p-3.5 bg-amber-500/10 border border-amber-400/30 text-xs sm:text-sm text-amber-100 leading-relaxed">
+                <strong>Maxaa la sameeyaa?</strong> Mawduuca ugu daciifka ah waa <strong>{weakestTopic.topic}</strong> ({weakestTopic.pct}%). Dib u eeg mawduucaas, kadibna ku cel su'aalaha khaladaa. Khaladaadka waxaa lagu keydiyay Smart Revision si dib-u-eegistu u noqoto mid joogto ah.
+              </p>
+            )}
+            {missedQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => startExam(true)}
+                className="w-full h-[50px] rounded-2xl bg-[#FFC93C] hover:bg-[#FFD55A] text-[#051531] font-head font-extrabold text-[15px] flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>Dib u Eeg {missedQuestions.length} Su'aalood oo Khaladan</span>
+              </button>
+            )}
+          </section>
+        )}
+
         <div className="space-y-3">
-          {questions.map((q, qIndex) => {
+          {activeQuestions.map((q, qIndex) => {
             const chosen = answers[q.id];
             const isRight = chosen === q.correctIndex;
             return (
@@ -407,7 +506,7 @@ export function PredictExamRunner({
     );
   }
 
-  const currentQ = questions[idx];
+  const currentQ = activeQuestions[idx];
   const selected = answers[currentQ.id];
   const answeredCount = Object.keys(answers).length;
   const letters = ["A", "B", "C", "D"];
@@ -425,7 +524,7 @@ export function PredictExamRunner({
             {currentQ.marks ? ` · ${currentQ.marks} Dhibcood` : ""}
           </div>
           <div className="text-xs text-white/75 tabular-nums">
-            Su'aal {idx + 1} / {questions.length} · La jawaabay: {answeredCount}/{questions.length}
+            Su'aal {idx + 1} / {activeQuestions.length} · La jawaabay: {answeredCount}/{activeQuestions.length}
           </div>
         </div>
         <div
@@ -442,7 +541,7 @@ export function PredictExamRunner({
 
       {/* Exam Question Number Navigator (National Exam Paper Style) */}
       <div className="flex items-center gap-1.5 flex-wrap" aria-label="Lambarrada Su'aalaha">
-        {questions.map((q, qIndex) => {
+        {activeQuestions.map((q, qIndex) => {
           const isCur = qIndex === idx;
           const isAns = answers[q.id] !== undefined;
           return (
@@ -467,7 +566,7 @@ export function PredictExamRunner({
       <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
         <div
           className="h-full bg-[#4189DD] transition-all duration-300"
-          style={{ width: `${Math.round(((idx + 1) / questions.length) * 100)}%` }}
+          style={{ width: `${Math.round(((idx + 1) / activeQuestions.length) * 100)}%` }}
         />
       </div>
 
@@ -513,10 +612,10 @@ export function PredictExamRunner({
           <span>Hore</span>
         </button>
 
-        {idx < questions.length - 1 ? (
+        {idx < activeQuestions.length - 1 ? (
           <button
             type="button"
-            onClick={() => setIdx((i) => Math.min(questions.length - 1, i + 1))}
+            onClick={() => setIdx((i) => Math.min(activeQuestions.length - 1, i + 1))}
             className="px-5 py-2.5 rounded-xl bg-[#4189DD] hover:bg-[#5CA2F2] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>Xiga</span>

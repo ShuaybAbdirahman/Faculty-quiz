@@ -24,6 +24,8 @@ import { useApp } from "../context/AppContext";
 import { HiraalLogoMark, ProBadge } from "../components/ModernUI";
 import { ProContentShield } from "../components/ProContentShield";
 import { PredictExamGateCard, PredictExamRunner } from "../components/PredictExamRunner";
+import { SamplePracticeRunner } from "../components/SamplePracticeRunner";
+import { getSamplePractice } from "../data/samplePracticeData";
 import { PredictRankingBoard } from "../components/PredictRankingBoard";
 import {
   LegalSubjectSecretsSection,
@@ -49,7 +51,7 @@ export function SchoolForm4Screen({
   const [stageTab, setStageTab] = useState<SchoolStageTab>("subjects");
   const [groupFilter, setGroupFilter] = useState<"all" | SchoolSubjectGroup>("all");
   const [selectedId, setSelectedId] = useState<string>(initialSubjectId || form4Subjects[0].id);
-  const [innerTab, setInnerTab] = useState<"pdfs" | "predict">("pdfs");
+  const [innerTab, setInnerTab] = useState<"pdfs" | "predict" | "sample">("pdfs");
 
   const visibleSubjects = useMemo(() => {
     if (groupFilter === "all") return form4Subjects;
@@ -312,10 +314,11 @@ export function SchoolForm4Screen({
                     )}
                   </div>
 
-                  {/* Clean 2-Tab Selector (PDFs Free & Predict Exam) */}
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  {/* 3-Tab Selector (PDFs Free, Sample Practice Free & Predict Exam) */}
+                  <div className="grid grid-cols-3 gap-2.5 pt-1">
                     {[
                       { id: "pdfs" as const, label: "PDF-yada (Free)", icon: <FileText className="w-4 h-4" /> },
+                      { id: "sample" as const, label: "Tijaabo Bilaash", icon: <Sparkles className="w-4 h-4" /> },
                       {
                         id: "predict" as const,
                         label: subjectUnlocked ? "Predict Exam" : `Predict (${activeSubject.predictPrice})`,
@@ -355,6 +358,20 @@ export function SchoolForm4Screen({
                   </div>
                 )}
 
+                {innerTab === "sample" && (
+                  <div className="animate-pro-enter">
+                    <SamplePracticeRunner
+                      scope="school"
+                      subjectId={activeSubject.id}
+                      subjectName={activeSubject.name}
+                      questions={getSamplePractice(activeSubject.id)}
+                      durationMin={10}
+                      defaultStudentName={userName}
+                      onCompleted={handleRecordScore}
+                    />
+                  </div>
+                )}
+
                 {innerTab === "predict" && (
                   <div className="animate-pro-enter">
                     {!subjectUnlocked ? (
@@ -382,6 +399,11 @@ export function SchoolForm4Screen({
                           questions={activeSubject.predictQuestions}
                           defaultStudentName={userName}
                           onExamCompleted={handleRecordScore}
+                          revisionContext={{
+                            scope: "school",
+                            subjectId: activeSubject.id,
+                            subjectName: activeSubject.name,
+                          }}
                         />
                       </ProContentShield>
                     )}

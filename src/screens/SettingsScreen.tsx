@@ -15,6 +15,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Sun,
+  Trash2,
   User,
   UserCheck,
 } from "lucide-react";
@@ -22,6 +23,8 @@ import type { Lang } from "../data/quizData";
 import { cleanName, isValidName, useApp } from "../context/AppContext";
 import { langNames } from "../lib/i18n";
 import { formatShortDeviceId } from "../lib/proSecurity";
+import { clearRevisionItems } from "../lib/revision";
+import { PREDICT_RANKING_STORAGE_KEY } from "../lib/predictRanking";
 
 const APP_VERSION = "2.0.0";
 
@@ -75,6 +78,19 @@ export function SettingsScreen({
   const [nameError, setNameError] = useState<string | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [checkingPro, setCheckingPro] = useState(false);
+  const [confirmClearStudy, setConfirmClearStudy] = useState(false);
+
+  const handleClearStudyData = () => {
+    if (!confirmClearStudy) {
+      setConfirmClearStudy(true);
+      return;
+    }
+    localStorage.removeItem(PREDICT_RANKING_STORAGE_KEY);
+    clearRevisionItems(localStorage);
+    setConfirmClearStudy(false);
+    setPrivacyOpen(false);
+    showToast(tr("Xogtaada waxbarasho waa la tirtiray."));
+  };
 
   const shortDev = formatShortDeviceId(deviceId);
 
@@ -450,10 +466,32 @@ export function SettingsScreen({
                 "Magacaaga (ikhtiyaari) wuxuu ku hadhaa qalabkaaga oo kaliya, lamana diro waligeed. Natiijadaada waxaa la diiwaangelin karaa magac la’aan, kaliya haddii aad oggolaato. Fikirkaaga waxaa la muujin karaa kaliya marka aad oggolaato oo la ansixiyo (magaca koowaad ee ikhtiyaariga ah kaliya). Dejinta (luqadda, mugdiga, cabbirka qoraalka) waxay ku xusuusan tahay qalabkaaga."
               )}
             </p>
-            <div className="mt-5 flex justify-end">
+            <p className="mt-4 text-sm leading-relaxed opacity-85">
+              {tr(
+                "Natiijooyinka imtixaankaaga iyo liiska dib-u-eegista waxay ku xusuusan yihiin qalabkaaga oo keliya. Markaad tirtirto, horumarkaaga iyo dib-u-eegistaada waxaa laga tirtiraa qalabkan - natiijooyinka server-ka (ranking-ga) way sii jiraan."
+              )}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={() => setPrivacyOpen(false)}
+                onClick={handleClearStudyData}
+                className={`px-4 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                  confirmClearStudy
+                    ? "bg-rose-500 text-white hover:bg-rose-600"
+                    : "border border-rose-400/50 text-rose-500 hover:bg-rose-500/10"
+                }`}
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>
+                  {tr(confirmClearStudy ? "Hubi: tirtir xogta waxbarasho" : "Tirtir xogta waxbarasho")}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPrivacyOpen(false);
+                  setConfirmClearStudy(false);
+                }}
                 className="px-4 py-2 rounded-xl font-bold text-sm text-[#5D7BFF] hover:bg-[#5D7BFF]/10 cursor-pointer"
               >
                 {tr("Xidh")}

@@ -1666,5 +1666,289 @@ export const uiTranslations: Record<string, [string, string]> = {
   "Af-Soomaaligu waa bilaash. Fur Rukun (Asbuucle, Bille ama Sanadle) si aad u hesho Ingiriisi iyo Carabi.": [
     "Somali is 100% free. Get a Rukun plan to unlock English & Arabic.",
     "الصومالية مجانية بالكامل. فعّل باقة اللغات لاستخدام الإنجليزية أو العربية."
+  ],
+  "Ku noqo": [
+    "Go back",
+    "رجوع"
+  ],
+  "Horumarkaaga": [
+    "My Progress",
+    "تقدمي"
+  ],
+  "Subax wanaagsan": [
+    "Good morning",
+    "صباح الخير"
+  ],
+  "Galab wanaagsan": [
+    "Good afternoon",
+    "طاب يومك"
+  ],
+  "Habeen wanaagsan": [
+    "Good evening",
+    "مساء الخير"
+  ],
+  "Waxaad dhammaystirtay {n} imtixaan": [
+    "You have completed {n} exam(s)",
+    "لقد أكملت {n} امتحانًا"
+  ],
+  "Ku soo dhaow HIRAAL - horumarkaagu halkan ayaa ka muuqan doona": [
+    "Welcome to HIRAAL - your progress will show up here",
+    "مرحبًا بك في هيرال - سيظهر تقدمك هنا"
+  ],
+  "Xiriirka: {n} maalmood": [
+    "Streak: {n} day(s)",
+    "سلسلة: {n} يوم"
+  ],
+  "Waqtiga la bartay": [
+    "Study time",
+    "وقت الدراسة"
+  ],
+  "trend": [
+    "trend",
+    "الاتجاه"
+  ],
+  "Imtixaan dhammaystiran": [
+    "Completed exams",
+    "الامتحانات المكتملة"
+  ],
+  "Celceliska": [
+    "Average",
+    "المعدل"
+  ],
+  "Dhibcaha ugu sarreeya": [
+    "Top score",
+    "أعلى درجة"
+  ],
+  "Dib-u-eegis la sugo": [
+    "Reviews due",
+    "مراجعات مستحقة"
+  ],
+  "Tallaabadaada xiga": [
+    "Your next step",
+    "خطوتك التالية"
+  ],
+  "Dib u eeg {n} su'aalood oo maanta loo qorsheeyay": [
+    "Review {n} question(s) scheduled for today",
+    "راجع {n} سؤالًا مجدولًا لليوم"
+  ],
+  "Ku cel {name} - celceliskaagu waa {pct}%": [
+    "Retry {name} - your average is {pct}%",
+    "أعد {name} - معدلك {pct}%"
+  ],
+  "Bilow imtixaankaaga koowaad ee bilaashka ah": [
+    "Start your first free practice exam",
+    "ابدأ أول امتحان تدريبي مجاني"
+  ],
+  "Qaado qiimaynta kulliyadda (RIASEC, bilaash)": [
+    "Take the free faculty assessment (RIASEC)",
+    "خذ تقييم الكلية المجاني (RIASEC)"
+  ],
+  "{n} su'aal oo dib-u-eegis ah ayaa maanta diyaar ah": [
+    "{n} review question(s) are ready today",
+    "{n} أسئلة مراجعة جاهزة اليوم"
+  ],
+  "Dib-u-eegista waqtiga saxda ah waxay kuu caawinaysaa inaad xasuusanayso su'aalaha khaladaa.": [
+    "Reviewing at the right time helps you remember questions you got wrong.",
+    "المراجعة في الوقت المناسب تساعدك على تذكر الأسئلة التي أخطأت فيها."
+  ],
+  "Waxqabadka Maaddooyinka": [
+    "Subject Performance",
+    "أداء المواد"
+  ],
+  "Weli ma jirto natiijo. Ku bilow tijaabada bilaashka ah ee maado kasta si aad u hesho halkan falanqayn.": [
+    "No results yet. Start the free practice for any subject to see analysis here.",
+    "لا نتائج بعد. ابدأ التدريب المجاني لأي مادة لرؤية التحليل هنا."
+  ],
+  "{avg}% · {n} imtixaan": [
+    "{avg}% · {n} exam(s)",
+    "{avg}% · {n} امتحان"
+  ],
+  "Mawduucyada Daciifka ah": [
+    "Weak Topics",
+    "المواضيع الضعيفة"
+  ],
+  "Dib u eeg mawduucyadan Smart Revision": [
+    "Review these topics in Smart Revision",
+    "راجع هذه المواضيع في المراجعة الذكية"
+  ],
+  "Natiijooyinka Ugu Dambeeyay": [
+    "Recent Results",
+    "أحدث النتائج"
+  ],
+  "Weli natiijo lama diiwaan geliyo. Bilow tijaabada bilaashka ah maanta.": [
+    "No results recorded yet. Start free practice today.",
+    "لا نتائج مسجلة بعد. ابدأ التدريب المجاني اليوم."
+  ],
+  "Waa maxay kulliyadda kugu habboon? Qaado qiimaynta RIASEC ee bilaashka ah.": [
+    "Which faculty suits you? Take the free RIASEC assessment.",
+    "أي كلية تناسبك؟ خذ تقييم RIASEC المجاني."
+  ],
+  "Dib-u-eegista Caqliga leh": [
+    "Smart Revision",
+    "المراجعة الذكية"
+  ],
+  "Su'aalaha khaladaa si joogto ah u dib u eeg": [
+    "Review missed questions regularly",
+    "راجع الأسئلة التي أخطأت فيها بانتظام"
+  ],
+  "Fur Horumarka": [
+    "Open Progress",
+    "افتح التقدم"
+  ],
+  "Fur Dib-u-eegista": [
+    "Open Revision",
+    "افتح المراجعة"
+  ],
+  "Eeg celceliskaaga, xiriirka iyo mawduucyada daciifka ah": [
+    "See your average, streak and weak topics",
+    "شاهد معدلك وسلسلتك والمواضيع الضعيفة"
+  ],
+  "Bilow tijaabada bilaashka ah si aad u hesho falanqayn shaqsiyeysan": [
+    "Start free practice to get personalised analysis",
+    "ابدأ التدريب المجاني للحصول على تحليل مخصص"
+  ],
+  "{n} maanta": [
+    "{n} today",
+    "{n} اليوم"
+  ],
+  "Qeybaha Waaweyn": [
+    "Main Sections",
+    "الأقسام الرئيسية"
+  ],
+  "3 Qeybood": [
+    "3 Sections",
+    "3 أقسام"
+  ],
+  "Maalmood": [
+    "days",
+    "يوم"
+  ],
+  "Form 4 (12 Maado)": [
+    "Form 4 (12 Subjects)",
+    "الصف الرابع (12 مادة)"
+  ],
+  "Gal School": [
+    "Enter School",
+    "دخول المدرسة"
+  ],
+  "Gal Diyaarinta": [
+    "Enter Preparation",
+    "دخول التحضير"
+  ],
+  "Gal Jaamacad": [
+    "Enter University",
+    "دخول الجامعة"
+  ],
+  "Diyaarinta Jaamacadda": [
+    "University Preparation",
+    "التحضير للجامعة"
+  ],
+  "School, Diyaarinta Jaamacadda & University": [
+    "School, University Preparation & University Guide",
+    "المدرسة، التحضير للجامعة ودليل الجامعة"
+  ],
+  "Khariidadaha, Jaamacadaha & Suuqa Shaqada": [
+    "Roadmaps, Universities & the Job Market",
+    "الخرائط والجامعات وسوق العمل"
+  ],
+  "Fur Unlock+ Hub": [
+    "Open Unlock+ Hub",
+    "افتح مركز Unlock+"
+  ],
+  "PDFs Free": [
+    "Free PDFs",
+    "ملفات PDF مجانية"
+  ],
+  "Dib-u-eegista": [
+    "Revision",
+    "المراجعة"
+  ],
+  "Halkan waxaa ku jira su'aalaha aad khaldantahay. Dib-u-eegista si joogto ah (1, 3, 7, 14, 30 maalmood) waxay kuu caawinaysaa inaad xasuusanayso.": [
+    "Here are the questions you got wrong. Spaced review (1, 3, 7, 14, 30 days) helps you remember them.",
+    "هنا الأسئلة التي أخطأت فيها. المراجعة الموزعة (1، 3، 7، 14، 30 يومًا) تساعدك على تذكرها."
+  ],
+  "Wadarta": [
+    "Total",
+    "الإجمالي"
+  ],
+  "Maanta loo qorsheeyay": [
+    "Scheduled today",
+    "مجدول اليوم"
+  ],
+  "Waa la xasuustay": [
+    "Mastered",
+    "تم إتقانه"
+  ],
+  "Waa la barayaa": [
+    "In progress",
+    "قيد التعلم"
+  ],
+  "Dib-u-eegistii ugu dambeysay: {a} sax / {b} su'aalood": [
+    "Last review session: {a} correct / {b} question(s)",
+    "جلسة المراجعة الأخيرة: {a} صحيحة / {b} أسئلة"
+  ],
+  "Wali su'aal dib-u-eegis ah ma jirto": [
+    "No revision questions yet",
+    "لا أسئلة مراجعة بعد"
+  ],
+  "Marka aad khaldato su'aal imtixaan ama tijaabo bilaash ah, halkan ayay ku soo gudbaysaa si aad dib u eegto waqtiga saxda ah.": [
+    "When you miss a question in an exam or free practice, it lands here for review at the right time.",
+    "عندما تخطئ سؤالًا في امتحان أو تدريب مجاني، يظهر هنا للمراجعة في الوقت المناسب."
+  ],
+  "Bilow Dib-u-eegista ({n} su'aalood)": [
+    "Start Revision ({n} question(s))",
+    "ابدأ المراجعة ({n} أسئلة)"
+  ],
+  "Dib u eeg dhammaan su'aalaha aan la xasuusan": [
+    "Review all unmastered questions",
+    "راجع جميع الأسئلة غير المتقنة"
+  ],
+  "Dib-u-eegista: {when}": [
+    "Review: {when}",
+    "المراجعة: {when}"
+  ],
+  "Dib-u-eegiis: {n}": [
+    "Reviews: {n}",
+    "مراجعات: {n}"
+  ],
+  "Ka saar liiska": [
+    "Remove from list",
+    "إزالة من القائمة"
+  ],
+  "Sax! Dib-u-eegista soo socota waa meel fog.": [
+    "Correct! Your next review is further away.",
+    "إجابة صحيحة! المراجعة التالية ستكون بعد فترة أطول."
+  ],
+  "Khalad. Jawaabta saxda ah waa: {answer}": [
+    "Wrong. The correct answer is: {answer}",
+    "خطأ. الإجابة الصحيحة هي: {answer}"
+  ],
+  "Su'aal Xiga": [
+    "Next Question",
+    "السؤال التالي"
+  ],
+  "Dhammaystir": [
+    "Finish",
+    "إنهاء"
+  ],
+  "Hadda": [
+    "Now",
+    "الآن"
+  ],
+  "Berri": [
+    "Tomorrow",
+    "غدًا"
+  ],
+  "{days} maalmood kadib": [
+    "In {days} day(s)",
+    "بعد {days} يوم"
+  ],
+  "1 saac gudahood": [
+    "Within 1 hour",
+    "خلال ساعة"
+  ],
+  "{hours} saac gudahood": [
+    "Within {hours} hour(s)",
+    "خلال {hours} ساعة"
   ]
 };
