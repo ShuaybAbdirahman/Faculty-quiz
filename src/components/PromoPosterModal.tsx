@@ -424,9 +424,9 @@ export function PromoPosterModal({ onClose }: { onClose: () => void }) {
   const isStaticLinkedIn = format === "linkedin_og" || format === "linkedin_banner";
   const staticSrc =
     format === "linkedin_og"
-      ? "/og-image.jpg"
+      ? `${import.meta.env.BASE_URL}og-image.jpg`
       : format === "linkedin_banner"
-        ? "/hiraal-linkedin-banner.jpg"
+        ? `${import.meta.env.BASE_URL}hiraal-linkedin-banner.jpg`
         : null;
 
   useEffect(() => {
