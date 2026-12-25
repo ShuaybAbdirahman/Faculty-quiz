@@ -462,6 +462,78 @@ export function HomeScreen({
             </div>
           </div>
         </section>
+
+        {/* HIRAAL Visual Gallery */}
+        <section aria-label="HIRAAL Sawirro" className="space-y-3">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 className="font-head font-extrabold text-lg sm:text-xl leading-tight">
+                {tr("Sawirrada HIRAAL")}
+              </h2>
+              <p className="text-xs sm:text-sm opacity-70 mt-0.5">
+                {tr("Ardayda Soomaaliyeed, diyaarinta imtixaanka iyo doorashada kulliyadda.")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPromoOpen(true)}
+              className="text-xs font-bold text-[#165FB8] dark:text-[#7CB7FF] hover:underline cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {tr("LinkedIn & QR")}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+            {[
+              {
+                src: "/hiraal-hero-library.jpg",
+                alt: "Ardayda Soomaaliyeed oo ku diyaargaroobaya maktabad casri ah",
+                title: tr("Waxbarasho Wadajir ah"),
+                meta: "Form 4 · June 2027",
+                fallback: "from-[#0A2E66] to-[#1D4ED8]",
+              },
+              {
+                src: "/hiraal-campus.jpg",
+                alt: "Ardayda jaamacadda oo ku wada sheekeysanaya xarunta jaamacadda",
+                title: tr("Safarka Jaamacadda"),
+                meta: "Gelitaanka · Oct 2027",
+                fallback: "from-[#065F46] to-[#0F766E]",
+              },
+              {
+                src: "/hiraal-study-desk.jpg",
+                alt: "Miis waxbarasho oo leh buug, qalin, kombiyuutar iyo jihaynta kulliyadda",
+                title: tr("Doorashada Kulliyadda"),
+                meta: "14 Kulliyadood · RIASEC",
+                fallback: "from-[#312E81] to-[#4F46E5]",
+              },
+            ].map((item) => (
+              <figure
+                key={item.src}
+                className={`group rounded-2xl overflow-hidden border flex flex-col ${
+                  darkMode
+                    ? "bg-[#091E3E] border-white/12 text-white"
+                    : "bg-white border-slate-200 text-slate-900 shadow-xs"
+                }`}
+              >
+                <div className={`relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br ${item.fallback}`}>
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                    }}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 flex items-center justify-between gap-2">
+                  <span className="font-head font-bold text-sm truncate">{item.title}</span>
+                  <span className="text-[11px] opacity-65 whitespace-nowrap shrink-0">{item.meta}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
       </main>
 
       {promoOpen && <PromoPosterModal onClose={() => setPromoOpen(false)} />}

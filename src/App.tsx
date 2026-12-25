@@ -311,13 +311,14 @@ function AppShell() {
           }
           onOpenDepartmentGuide={(facultyId) => {
             const f = faculties.find((item) => item.id === facultyId);
-            if (f) {
-              push({
-                name: "pro_guide",
-                faculty: f,
-                outcome: { matches: [], ratings: [4, 4, 4, 4, 4, 4], answered: 0, planLen: 0, profile: [] },
-              });
-            }
+            if (!f) return;
+            void handleOpenPro(f, {
+              matches: [],
+              ratings: [4, 4, 4, 4, 4, 4],
+              answered: 0,
+              planLen: 0,
+              profile: [],
+            });
           }}
         />
       );

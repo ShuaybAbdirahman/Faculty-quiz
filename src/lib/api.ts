@@ -269,6 +269,33 @@ export async function fetchProContent(deviceId: string, facultyId: string): Prom
   return j as ProDeptData[];
 }
 
+export interface ProDeepQuestionDTO {
+  id: string;
+  k: string;
+  k2?: string;
+  t: { so: string; en: string; ar: string };
+}
+
+export async function fetchProQuestions(
+  deviceId: string,
+  facultyId: string
+): Promise<ProDeepQuestionDTO[]> {
+  if (!isValidDeviceId(deviceId)) throw new ProApiError("locked");
+  const j = await rpc("pro_faculty_questions", { p_device: deviceId, p_faculty: facultyId });
+  if (!Array.isArray(j)) return [];
+  return j.filter(
+    (item): item is ProDeepQuestionDTO =>
+      Boolean(
+        item &&
+          typeof item === "object" &&
+          typeof (item as ProDeepQuestionDTO).id === "string" &&
+          typeof (item as ProDeepQuestionDTO).k === "string" &&
+          (item as ProDeepQuestionDTO).t &&
+          typeof (item as ProDeepQuestionDTO).t.so === "string"
+      )
+  );
+}
+
 export interface RemotePredictRankingRow {
   id: string;
   device_id_short: string;

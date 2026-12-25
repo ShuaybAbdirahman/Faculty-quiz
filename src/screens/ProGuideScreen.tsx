@@ -16,9 +16,8 @@ import {
 } from "lucide-react";
 import { items, sections, type Faculty } from "../data/quizData";
 import { proTraitLabels } from "../data/proData";
-import { getProQuestionsForFaculty } from "../data/proQuestions";
 import { useApp } from "../context/AppContext";
-import { fetchProContent, ProApiError } from "../lib/api";
+import { fetchProContent, fetchProQuestions, ProApiError, type ProDeepQuestionDTO } from "../lib/api";
 import { backendEnabled } from "../lib/config";
 import { argbToHex, hexToRgba, plainFacultyName } from "../lib/i18n";
 import { rankDepts, refineItems, traitsFrom, type ProDeepAnswer, type ProDeptData } from "../lib/scoring";
@@ -145,14 +144,13 @@ export function ProGuideScreen({
 }) {
   const { lang, tr, trf, tx, txl, rtl, deviceId, proActive, setProUntil } = useApp();
   const [depts, setDepts] = useState<ProDeptData[] | null>(null);
+  const [facultyProQuestions, setFacultyProQuestions] = useState<ProDeepQuestionDTO[]>([]);
   const [ask, setAsk] = useState<number[]>([]);
   const [extra, setExtra] = useState<Record<number, number>>({});
   const [proAns, setProAns] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"depts" | "roadmaps">("depts");
-
-  const facultyProQuestions = useMemo(() => getProQuestionsForFaculty(faculty.id), [faculty.id]);
 
   const load = useCallback(async () => {
     if (!proActive) {
@@ -162,13 +160,20 @@ export function ProGuideScreen({
     setLoading(true);
     setErr(null);
     try {
-      const d = await fetchProContent(deviceId, faculty.id);
+      const [d, qs] = await Promise.all([
+        fetchProContent(deviceId, faculty.id),
+        fetchProQuestions(deviceId, faculty.id).catch((qErr) => {
+          if (qErr instanceof ProApiError && qErr.locked) throw qErr;
+          return [] as ProDeepQuestionDTO[];
+        }),
+      ]);
       if (d.length === 0) {
         setErr("empty");
         setLoading(false);
         return;
       }
       setDepts(d);
+      setFacultyProQuestions(qs);
       setAsk(refineItems(d, ratings));
       setLoading(false);
     } catch (e) {
@@ -426,8 +431,11 @@ export function ProGuideScreen({
               </div>
             )}
 
-            {/* Dedicated Faculty-Tailored Pro Precision Questions */}
+            {/* Dedicated Faculty-Tailored Pro Precision Questions (server-delivered only) */}
+            {(facultyProQuestions.length > 0 || ask.length > 0) && (
             <div className="pt-2 space-y-3">
+              {facultyProQuestions.length > 0 && (
+              <>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <AccentTitleLight label="Su'aalaha Gaarka ah ee Waaxda (Unlock+)" />
@@ -490,6 +498,8 @@ export function ProGuideScreen({
                   </div>
                 );
               })}
+              </>
+              )}
 
               {/* Optional extra unanswered free-quiz refinement items if any */}
               {ask.length > 0 && (
@@ -552,6 +562,7 @@ export function ProGuideScreen({
                 </div>
               )}
             </div>
+            )}
 
           </div>
         )}

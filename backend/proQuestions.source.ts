@@ -1,4 +1,4 @@
-import type { LocalizedString } from "./quizData";
+import type { LocalizedString } from "../src/data/quizData";
 
 export interface ProDeepQuestion {
   id: string;

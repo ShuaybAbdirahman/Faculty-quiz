@@ -3,7 +3,7 @@ import { Check, Copy, Download, Share2, X } from "lucide-react";
 import { qrDisplayUrl, qrRows, qrUrl } from "../data/qrData";
 import { useApp } from "../context/AppContext";
 
-export type PromoPosterFormat = "tiktok916" | "poster34";
+export type PromoPosterFormat = "tiktok916" | "poster34" | "linkedin_og" | "linkedin_banner";
 
 function drawSomaliStar(
   ctx: CanvasRenderingContext2D,
@@ -421,24 +421,44 @@ export function PromoPosterModal({ onClose }: { onClose: () => void }) {
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const isStaticLinkedIn = format === "linkedin_og" || format === "linkedin_banner";
+  const staticSrc =
+    format === "linkedin_og"
+      ? "/og-image.jpg"
+      : format === "linkedin_banner"
+        ? "/hiraal-linkedin-banner.jpg"
+        : null;
+
   useEffect(() => {
+    if (isStaticLinkedIn) {
+      setReady(true);
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     renderCaawiyePromoPoster(canvas, format);
     setReady(true);
-  }, [format]);
+  }, [format, isStaticLinkedIn]);
 
   const fileName =
     format === "tiktok916"
       ? "HIRAAL-TikTok-Status-9x16.png"
-      : "HIRAAL-Sawirka-Xayeysiinta-3x4.png";
+      : format === "poster34"
+        ? "HIRAAL-Sawirka-Xayeysiinta-3x4.png"
+        : format === "linkedin_og"
+          ? "HIRAAL-LinkedIn-Thumbnail-1200x630.jpg"
+          : "HIRAAL-LinkedIn-Banner-1584x396.jpg";
 
   const handleDownload = () => {
-    const canvas = canvasRef.current;
-    if (!ready || !canvas) return;
-    const href = canvas.toDataURL("image/png");
+    if (!ready) return;
     const a = document.createElement("a");
-    a.href = href;
+    if (staticSrc) {
+      a.href = staticSrc;
+    } else {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      a.href = canvas.toDataURL("image/png");
+    }
     a.download = fileName;
     document.body.appendChild(a);
     a.click();
@@ -449,7 +469,7 @@ export function PromoPosterModal({ onClose }: { onClose: () => void }) {
   const handleShare = async () => {
     try {
       const canvas = canvasRef.current;
-      if (ready && canvas && navigator.share) {
+      if (!staticSrc && ready && canvas && navigator.share) {
         const blob = await new Promise<Blob | null>((res) =>
           canvas.toBlob((b) => res(b), "image/png")
         );
@@ -523,38 +543,73 @@ export function PromoPosterModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="p-4 sm:p-5 flex flex-col items-center gap-3.5">
-          {/* Format Switcher: TikTok / Status 9:16 vs Post 3:4 */}
-          <div className="inline-flex rounded-xl p-1 border border-current/15 bg-black/10">
+          {/* Format Switcher */}
+          <div className="flex flex-wrap justify-center gap-1 rounded-xl p-1 border border-current/15 bg-black/10">
+            <button
+              type="button"
+              onClick={() => setFormat("linkedin_og")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+                format === "linkedin_og"
+                  ? "bg-[#FFC93C] text-[#050A1C] shadow-sm"
+                  : "opacity-75 hover:opacity-100"
+              }`}
+            >
+              LinkedIn Card
+            </button>
+            <button
+              type="button"
+              onClick={() => setFormat("linkedin_banner")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+                format === "linkedin_banner"
+                  ? "bg-[#FFC93C] text-[#050A1C] shadow-sm"
+                  : "opacity-75 hover:opacity-100"
+              }`}
+            >
+              LinkedIn Banner
+            </button>
             <button
               type="button"
               onClick={() => setFormat("tiktok916")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
                 format === "tiktok916"
                   ? "bg-[#FFC93C] text-[#050A1C] shadow-sm"
                   : "opacity-75 hover:opacity-100"
               }`}
             >
-              {tr("TikTok / WhatsApp Status (9:16)")}
+              Status (9:16)
             </button>
             <button
               type="button"
               onClick={() => setFormat("poster34")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
                 format === "poster34"
                   ? "bg-[#FFC93C] text-[#050A1C] shadow-sm"
                   : "opacity-75 hover:opacity-100"
               }`}
             >
-              {tr("Post Caadi ah (3:4)")}
+              Post (3:4)
             </button>
           </div>
 
           <div
             className={`w-full ${
-              format === "tiktok916" ? "max-w-[270px]" : "max-w-[350px]"
+              format === "tiktok916"
+                ? "max-w-[270px]"
+                : format === "poster34"
+                  ? "max-w-[340px]"
+                  : "max-w-full"
             } rounded-2xl overflow-hidden shadow-xl border border-[#4189DD]/35 bg-[#061D42] transition-all duration-200`}
           >
-            <canvas ref={canvasRef} className="w-full h-auto block" />
+            {staticSrc ? (
+              <img
+                src={staticSrc}
+                alt={fileName}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+            ) : (
+              <canvas ref={canvasRef} className="w-full h-auto block" />
+            )}
           </div>
 
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">

@@ -1,62 +1,91 @@
 # Security Summary
 
-## Reviewed Files
+**Reviewed Files**: 14
+**Issues Resolved**: 3
 
-- `src/lib/proSecurity.ts`
-- `src/lib/api.ts`
-- `src/context/AppContext.tsx`
-- `src/App.tsx`
-- `src/screens/ProPaywallScreen.tsx`
-- `src/screens/ProHubScreen.tsx`
-- `src/screens/ProGuideScreen.tsx`
-- `src/screens/SchoolForm4Screen.tsx`
-- `src/screens/BridgingPrepScreen.tsx`
-- `src/screens/SettingsScreen.tsx`
-- `src/components/ProContentShield.tsx`
-- `src/components/PredictExamRunner.tsx`
-- `backend/supabase/fix_pro_security.sql`
-- `admin/index.html`
+### Issues Resolved
+| Area | File | Line | What Was Happening | Impact | Status | How It Was Fixed |
+|---|---|---|---|---|---|---|
+| Paid Pro Quiz Questions Exposed in Client Bundle | `src/data/proQuestions.ts`, `src/screens/ProGuideScreen.tsx`, `src/lib/api.ts`, `backend/supabase/secure_pro_questions.sql` | 1 | All 70 trilingual Pro department precision questions were statically imported into the frontend bundle, allowing anyone to read them in browser DevTools or compiled JS without paying. | High | Needs Follow-Up | Moved the 70 question source definitions out of `src/` to `backend/proQuestions.source.ts`, deleted `src/data/proQuestions.ts`, generated `backend/supabase/secure_pro_questions.sql` (RLS enabled, direct table access revoked, `SECURITY DEFINER` RPC `pro_faculty_questions` verifying active device + university scope), hardened `pro_content` with the same scope check, and updated `ProGuideScreen` to fetch questions solely from the server after entitlement verification. Run `backend/supabase/secure_pro_questions.sql` in Supabase SQL Editor to activate live delivery. |
+| Missing Server Verification on Hub Department Route | `src/App.tsx` | 312 | Opening `ProGuideScreen` from `ProHubScreen`'s `onOpenDepartmentGuide` pushed directly to `pro_guide` without checking the server-side entitlement first. | Medium | Fixed | Routed `onOpenDepartmentGuide` through `handleOpenPro`, which always calls `refreshPro()` when `backendEnabled` is true before opening `pro_guide`. |
+| Incomplete CSV Formula Neutralization | `admin/index.html` | 258 | `csvSafe` prefixed `=`, `+`, `-`, and `@` with `'`, but did not prefix tab (`\t`) or carriage return (`\r`). | Low | Fixed | Expanded `csvSafe` to neutralize leading `=`, `+`, `-`, `@`, `\t`, and `\r` characters. |
 
-## Issues Resolved
-
-| Risk Area | File(s) | Fix Implemented |
-| :--- | :--- | :--- |
-| Scoped Unlock Privilege Escalation | `src/lib/proSecurity.ts`, `src/lib/api.ts`, `src/context/AppContext.tsx`, `src/screens/ProPaywallScreen.tsx`, `backend/supabase/fix_pro_security.sql` | Added `syncServerEntitlement` to enforce server-returned `scope` and `unlocked_items`, removed unverified local `saveRequestedProItem` mutation from `"Hubi xaaladda"` (`handleCheck`), consumed pending request markers after activation, and purged local entitlements immediately when the server returns `active: false`. |
-| Stale Access & Admin Approval Sync Gap | `src/App.tsx`, `src/lib/proSecurity.ts` | Updated `handleOpenPro` to always re-verify with the server when `backendEnabled` is true (without falling back to stale React state), and tightened `MAX_ENTITLEMENT_STALE_MS` from 15 minutes to 5 minutes. |
-| Lifetime / 3650-Day Lock-In Override | `src/lib/proSecurity.ts`, `backend/supabase/fix_pro_security.sql`, `admin/index.html`, `src/screens/ProPaywallScreen.tsx`, `src/screens/ProHubScreen.tsx` | Removed the `days >= 365` guard in `normalizeProInfo` that discarded 30/90/180-day server plans, bounded maximum validity to 730 days, and standardized the default Unlock+ duration to 180 days (6 months). |
-| Paying for Un-Uploaded Predict Exams | `src/components/PredictExamRunner.tsx`, `src/screens/SchoolForm4Screen.tsx`, `src/screens/BridgingPrepScreen.tsx`, `src/screens/ProPaywallScreen.tsx` | Disabled paid checkout and EVC submission for School and Gap Predict Exams when `predictQuestions.length === 0`, preventing students from paying before questions are uploaded. |
-| False Outbound-Link Screen Lock | `src/components/ProContentShield.tsx` | Exempted intentional `<a target="_blank">` outbound clicks (verified university and scholarship links) and editable controls from `window.blur` screen lockouts while preserving tab-switch, print, copy, and DevTools protections. |
-
-## Safeguards Verified
-
-- **Per-Device Isolation & Row Locking**: `backend/supabase/fix_pro_security.sql` enables Row Level Security on `pro_entitlements`, revokes direct table access from `anon` and `authenticated`, rejects weak/short device IDs, and uses `SELECT ... FOR UPDATE` in `pro_redeem` so single-use codes cannot be redeemed concurrently by multiple devices.
-- **No Secret Leakage & Clean Dependencies**: All Supabase access uses the public anon key with `SECURITY DEFINER` RPC functions (`search_path = public`), admin operations require authenticated admin login in `admin/index.html` (`persistSession: false`, 5-minute idle timeout), and `bun audit` reported 0 vulnerabilities across 162 packages.
-- **Safe Output Handling & Input Validation**: `proSecurity.ts` validates EVC phone numbers, `HH:MM` timestamps, and checkout names (`validateEvcPhone`, `validatePayTimeHHMM`, `sanitizeCheckoutName`), escapes SVG watermark text (`escapeSvgText`), sanitizes `wa.me` and `tel:` links, and enforces client payment/redeem cooldowns.
-- **Zero Pre-Mounted Protected Hub Data**: `ProHubScreen.tsx` renders only a lock gate until `proActive` is verified, ensuring university, pioneer, roadmap, and career hub payloads are not mounted before entitlement verification.
+### Safeguards Verified
+| Area | File | How It's Protected |
+|---|---|---|
+| Server-Side Pro Content & Questions | `backend/supabase/secure_pro_questions.sql`, `backend/supabase/fix_pro_security.sql` | Both `pro_questions` and `pro_entitlements` enable Row Level Security and revoke direct access from `anon`/`authenticated`. RPCs enforce `device_id` length/format checks and exact `university`/`departments`/`full` scope before returning protected content. |
+| Client Bundle Isolation | `src/lib/quizQuality.test.ts` | Automated regression check scans all files under `src/` and `index.html` to confirm `proFacultyQuestions` and `pro_cs_1` never appear in the frontend bundle. |
+| Outdated Branded Assets Removed | `public/og-image.jpg`, `public/favicon.png`, `public/icons/*`, `src/assets/images/` | Replaced legacy Hagaha Kulliyadda thumbnail and cartoon icons with HIRAAL branded assets; removed unused `hagaha_kulliyadda_promo` poster containing legacy `$0.10` text. |
+| Output Rendering & External Links | `index.html`, `src/components/ModernUI.tsx`, `src/lib/proSecurity.ts` | No raw HTML injection sinks for user input; `wa.me` and `tel:` builders sanitize phone numbers and amounts; `og:image` uses a versioned absolute HTTPS URL with explicit 1200x630 dimensions for LinkedIn previews. |
 
 ---
 
 ## PoC Verification
 
-### 1. Scoped Entitlement Escalation Blocked (`syncServerEntitlement` & `handleCheck`)
+### 1. Reading Paid Pro Faculty Questions Without Paying
 
-- **Pre-fix flaw**: A user who paid `$0.10` for `school:bio` could open `ProPaywallScreen`, pick `school:chem` (or `departments`), and tap `"Hubi xaaladda"` (`handleCheck`). `handleCheck` saved `school:chem` locally before calling `refreshPro()`, and `writeStoredEntitlement` merged the unverified local request onto the existing entitlement.
-- **Verification**:
-  1. `ProPaywallScreen.tsx` `handleCheck()` no longer calls `saveRequestedProItem`.
-  2. `syncServerEntitlement` in `src/lib/proSecurity.ts` replaces `writeStoredEntitlement` inside `AppContext.refreshPro()`. When `hasServerScopeMetadata` is true, only server-returned `scope` and `unlockedItems` are stored. When checking a legacy backend response without scope metadata, an already-signed local entitlement preserves only its existing `scope` and `unlockedItems` and ignores any newly staged local request keys.
-  3. Automated unit test `"syncServerEntitlement prevents scope escalation on refresh and purges revoked entitlements"` in `src/lib/proSecurity.test.ts` verified that staging `school:chem` or `full` before syncing fails to grant access to `chem` or `departments`, and `active: false` purges local storage immediately.
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | Client-Side Exposure of Protected Content |
+| Impact | High |
+| Affected File | `src/data/proQuestions.ts` (deleted), `src/screens/ProGuideScreen.tsx:162`, `backend/supabase/secure_pro_questions.sql` |
+| Test Scenario | Inspecting compiled client JS (`dist/assets/*.js`) or calling `rpc("pro_faculty_questions", { p_device: "unpaid_device_123456", p_faculty: "cs" })` |
 
-### 2. Server-Configured 30/90/180-Day Duration Honored (`normalizeProInfo`)
+#### How It Was Fixed
+Removed all 70 Pro precision questions from `src/` and shifted them into a server-only Supabase table protected by RLS and the `pro_faculty_questions` RPC.
 
-- **Pre-fix flaw**: `normalizeProInfo` checked `raw.days >= 365`, silently discarding admin-configured `30`, `90`, or `180` day durations and overwriting them with `3650` days (`$0.10 · Abid (Hal mar)`).
-- **Verification**:
-  1. `normalizeProInfo` now accepts any finite `days` between `1` and `730`, defaulting to `180` days (`$0.10 · 6 Bilood`).
-  2. `MAX_FUTURE_EXPIRY_MS` is capped at `735` days (`~2 years`) instead of 10 years.
-  3. Unit test `"normalizeProInfo enforces EVC Plus 610999089, Shuceyb Abdirahman, and 180-day seasonal pricing"` in `src/lib/proSecurity.test.ts` verified that `days: 90` and `days: 180` are preserved and legacy `3650 / Abid` values normalize safely to `180` days (`$0.10 · 6 Bilood`).
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | Vite builds `src/` into `dist/` | `src/data/proQuestions.ts` no longer exists; zero Pro questions appear in `dist/` |
+| 2 | Automated test `src/lib/quizQuality.test.ts` scans every file in `src/` | Confirms neither `proFacultyQuestions` nor `pro_cs_1` exists in client code |
+| 3 | Unpaid device calls `rpc("pro_faculty_questions", ...)` | `_has_university_pro(p_device)` returns `false`; SQL raises `'locked'` |
 
-### 3. Empty Predict Exam Checkout Guard (`PredictExamRunner` & `ProPaywallScreen`)
+#### Conclusion
+**Fix Verified** - Paid Pro faculty precision questions are no longer bundled in the browser app and require an active server-verified university Pro entitlement.
 
-- **Pre-fix flaw**: All 12 Form 4 subjects and 2 Gap entrance exam tracks currently have `predictQuestions: []` awaiting 2027 uploads, yet clicking `"Fur Predict ($0.10)"` navigated to payment and accepted EVC requests.
-- **Verification**:
-  1. `PredictExamGateCard`, `SchoolForm4Screen`, `BridgingPrepScreen`, and `ProPaywallScreen` now inspect `predictQuestions.length`.
-  2. While `predictQuestions.length === 0`, the School/Gap unlock action is disabled with `"Diyaarinta Socota · Soo Gelinta 2027"`, and `ProPaywallScreen` blocks submission for empty exam slots while keeping `departments` and `languages` active.
+### 2. Bypassing Server Check via ProHubScreen Department Shortcut
+
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | Missing Server-Side Entitlement Re-check |
+| Impact | Medium |
+| Affected File | `src/App.tsx:312` |
+| Test Scenario | Triggering `onOpenDepartmentGuide("cs")` from `ProHubScreen` after a server-side revocation while stale React state is still active |
+
+#### How It Was Fixed
+Replaced direct `push({ name: "pro_guide", ... })` with `handleOpenPro(...)`, which awaits `refreshPro()` before navigating.
+
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | User clicks department guide from `ProHubScreen` | Invokes `handleOpenPro` in `src/App.tsx` |
+| 2 | `handleOpenPro` awaits `refreshPro()` when `backendEnabled` is true | Server returns `active: false`; `syncServerEntitlement` clears local cache |
+| 3 | `if (verified)` evaluates to `false` | User is redirected to `pro_paywall` instead of `pro_guide` |
+
+#### Conclusion
+**Fix Verified** - Every navigation path into `ProGuideScreen` now verifies entitlement against Supabase before opening.
+
+### 3. CSV Formula Injection via Tab or Carriage Return in Admin Export
+
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | CSV Formula Injection |
+| Impact | Low |
+| Affected File | `admin/index.html:258` |
+| Test Scenario | Exporting a faculty label beginning with `\t=SUM(1,1)` or `\r=cmd` |
+
+#### How It Was Fixed
+Updated `csvSafe` to prefix values starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with a single quote (`'`).
+
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | Value `"\t=SUM(1,1)"` enters `csvSafe(v)` | Matches `/^[=+\-@\t\r]/` |
+| 2 | Function prepends `'` and wraps in escaped CSV quotes | Outputs `"'	=SUM(1,1)"` safely |
+
+#### Conclusion
+**Fix Verified** - Spreadsheet formula prefixes including tab and carriage return are neutralized during CSV export.

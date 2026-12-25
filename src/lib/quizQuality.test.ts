@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { items, faculties } from "../data/quizData";
-import { proFacultyQuestions, getProQuestionsForFaculty } from "../data/proQuestions";
+import { proFacultyQuestions, getProQuestionsForFaculty } from "../../backend/proQuestions.source";
 import { traitsFrom, rankDepts, type ProDeptData } from "./scoring";
 
 describe("Upgraded Free Quiz Quality", () => {
@@ -340,6 +340,8 @@ describe("CAAWIYE School (June 2027) & Diyaarinta Jaamacadda (Oct 2027) Clean Pr
         assert.ok(!/610999089/.test(content), `Merchant phone leaked in ${rel}`);
         assert.ok(!/Shuceyb Abdirahman/i.test(content), `Merchant name leaked in ${rel}`);
       }
+      assert.ok(!/\bproFacultyQuestions\b/.test(content), `Paid Pro questions leaked into client bundle: ${rel}`);
+      assert.ok(!/\bpro_cs_1\b/.test(content), `Paid Pro question ID leaked into client bundle: ${rel}`);
     }
   });
 });
