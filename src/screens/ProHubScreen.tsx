@@ -392,7 +392,7 @@ export function ProHubScreen({
     <div className={`min-h-screen w-full max-w-full overflow-x-clip flex flex-col pb-24 sm:pb-28 ${pageBg}`}>
       {/* Clean Single-Row Top Bar */}
       <header
-        className={`border-b sticky top-0 z-30 backdrop-blur-xl ${
+        className={`border-b sticky top-0 z-30 sm:backdrop-blur-sm ${
           darkMode ? "bg-[#0B1324]/92 border-white/10" : "bg-white/92 border-slate-200"
         }`}
       >

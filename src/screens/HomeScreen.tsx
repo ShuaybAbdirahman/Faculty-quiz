@@ -149,7 +149,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => onEnterSchool()}
-                className="text-start rounded-2xl px-3.5 py-2.5 bg-cyan-500/22 hover:bg-cyan-500/32 border border-white/12 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                className="text-start rounded-2xl px-3.5 py-2.5 bg-cyan-500/22 hover:bg-cyan-500/32 border border-white/12 transition-colors duration-150 active:scale-[0.98] cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#BAE6FD]">
                   <Calendar className="w-3.5 h-3.5 shrink-0" />
@@ -163,7 +163,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => onEnterBridging("exams")}
-                className="text-start rounded-2xl px-3.5 py-2.5 bg-emerald-500/22 hover:bg-emerald-500/32 border border-white/12 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                className="text-start rounded-2xl px-3.5 py-2.5 bg-emerald-500/22 hover:bg-emerald-500/32 border border-white/12 transition-colors duration-150 active:scale-[0.98] cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#A7F3D0]">
                   <Calendar className="w-3.5 h-3.5 shrink-0" />

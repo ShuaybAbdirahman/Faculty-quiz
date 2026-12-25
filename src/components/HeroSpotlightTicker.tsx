@@ -51,6 +51,7 @@ export function HeroSpotlightTicker() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(true);
+  const inViewRef = useRef(true);
 
   // Only animate/rotate while the top hero ticker is actually visible in the viewport
   useEffect(() => {
@@ -59,19 +60,18 @@ export function HeroSpotlightTicker() {
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        setInView(Boolean(entry?.isIntersecting && window.scrollY < 180));
+        const next = Boolean(entry?.isIntersecting);
+        if (next !== inViewRef.current) {
+          inViewRef.current = next;
+          setInView(next);
+        }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
     observer.observe(el);
 
-    const onScroll = () => {
-      setInView(window.scrollY < 180);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
@@ -155,11 +155,11 @@ export function HeroSpotlightTicker() {
         </div>
       </div>
 
-      {/* Subtle segmented progress bar at bottom */}
-      <div className="h-[3px] w-full bg-white/10 flex">
+      {/* Subtle segmented progress bar at bottom (compositor-only scaleX) */}
+      <div className="h-[3px] w-full bg-white/10 overflow-hidden">
         <div
-          className={`h-full ${style.bar} transition-all duration-500`}
-          style={{ width: `${((safeIndex + 1) / slides.length) * 100}%` }}
+          className={`h-full w-full ${style.bar} origin-left transition-transform duration-300`}
+          style={{ transform: `scaleX(${(safeIndex + 1) / slides.length})` }}
         />
       </div>
     </div>

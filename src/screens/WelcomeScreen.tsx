@@ -283,7 +283,7 @@ export function WelcomeScreen({
 
             {/* Right: Interactive 6-Faculty Preview Deck */}
             <div className="lg:col-span-5 hidden sm:block">
-              <div className="rounded-3xl p-5 bg-white/[0.08] border border-white/18 backdrop-blur-md shadow-2xl">
+              <div className="rounded-3xl p-5 bg-white/[0.09] border border-white/18 shadow-xl">
                 <div className="flex items-center justify-between mb-3.5">
                   <span className="font-head font-bold text-sm text-white/95">
                     {tr("Taabo kulliyad si aad u eegto")}
@@ -428,7 +428,7 @@ export function WelcomeScreen({
       {/* Interactive Faculty Quick-Peek Modal */}
       {peekFaculty && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setPeekFaculty(null)}
         >
           <div

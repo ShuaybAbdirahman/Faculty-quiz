@@ -82,7 +82,7 @@ export function RevisionScreen({ onBack }: { onBack: () => void }) {
     return (
       <div className="min-h-screen flex flex-col pb-28">
         <header
-          className={`border-b sticky top-0 z-20 backdrop-blur-md ${
+          className={`border-b sticky top-0 z-20 ${
             darkMode ? "border-white/10 bg-[#0B1226]/90" : "border-slate-200 bg-white/90"
           }`}
         >
@@ -192,7 +192,7 @@ export function RevisionScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="min-h-screen flex flex-col pb-28">
       <header
-        className={`border-b sticky top-0 z-20 backdrop-blur-md ${
+        className={`border-b sticky top-0 z-20 ${
           darkMode ? "border-white/10 bg-[#0B1226]/90" : "border-slate-200 bg-white/90"
         }`}
       >

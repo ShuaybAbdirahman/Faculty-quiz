@@ -224,7 +224,7 @@ export function ProGuideScreen({
         style={{ background: "radial-gradient(circle, rgba(65,137,221,0.38), transparent 70%)" }}
       />
 
-      <header className="relative z-10 border-b border-white/15 bg-[#061D42]/90 backdrop-blur-md sticky top-0">
+      <header className="relative z-10 border-b border-white/15 bg-[#061D42]/[0.97] sticky top-0">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center gap-2">
           <button
             type="button"

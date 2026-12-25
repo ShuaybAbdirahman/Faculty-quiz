@@ -59,7 +59,7 @@ export function FounderIntroScreen({ onContinue }: { onContinue: () => void }) {
           <button
             type="button"
             onClick={handleGo}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-white/25 bg-white/10 backdrop-blur-sm text-[15px] font-bold text-white/90 hover:bg-white/20 hover:text-white active:scale-[0.97] cursor-pointer transition-all duration-150"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-white/25 bg-white/12 text-[15px] font-bold text-white/90 hover:bg-white/20 hover:text-white active:scale-[0.97] cursor-pointer transition-colors duration-150"
           >
             {tr("Ka bood")}
           </button>

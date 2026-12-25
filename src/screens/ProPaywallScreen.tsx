@@ -474,7 +474,7 @@ export function ProPaywallScreen({
   return (
     <div dir="ltr" className={`min-h-screen flex flex-col ${pageBg}`}>
       <header
-        className={`border-b sticky top-0 z-20 backdrop-blur-xl ${
+        className={`border-b sticky top-0 z-20 ${
           darkMode ? "bg-[#0B1324]/92 border-white/10" : "bg-white/92 border-slate-200"
         }`}
       >

@@ -114,10 +114,16 @@ export function ProContentShield({
     };
 
     let idleTimer: number | null = null;
+    let lastIdleResetAt = 0;
     const resetIdleTimer = (e?: Event) => {
       if (e && e.target instanceof Element && e.target.closest('a[target="_blank"]')) {
         outboundClickAtRef.current = Date.now();
       }
+      const now = Date.now();
+      if (e && e.type === "scroll" && now - lastIdleResetAt < 1000) {
+        return;
+      }
+      lastIdleResetAt = now;
       if (idleTimer !== null) window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => {
         setCurtainReason("Shaashadda Pro waa la xiray muddo aan la taaban si loo ilaaliyo xogtaada.");
@@ -150,15 +156,18 @@ export function ProContentShield({
     const tamperObserver = new MutationObserver(() => {
       checkWatermarkIntegrity();
     });
-    if (containerRef.current) {
-      tamperObserver.observe(containerRef.current, {
-        childList: true,
-        subtree: true,
+    if (watermarkRef.current) {
+      tamperObserver.observe(watermarkRef.current, {
         attributes: true,
         attributeFilter: ["style", "class", "hidden"],
       });
+      if (watermarkRef.current.parentElement) {
+        tamperObserver.observe(watermarkRef.current.parentElement, {
+          childList: true,
+        });
+      }
     }
-    const integrityInterval = window.setInterval(checkWatermarkIntegrity, 1500);
+    const integrityInterval = window.setInterval(checkWatermarkIntegrity, 4000);
 
     window.addEventListener("keydown", handleKey, true);
     window.addEventListener("keyup", handleKey, true);
@@ -252,7 +261,7 @@ export function ProContentShield({
           aria-modal="true"
           aria-label="Ilaalinta Xogta HIRAAL Pro"
           data-testid="pro-privacy-curtain"
-          className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-2xl flex items-center justify-center p-5 text-center overflow-y-auto"
+          className="fixed inset-0 z-50 bg-slate-950/[0.97] flex items-center justify-center p-5 text-center overflow-y-auto"
         >
           <div className="w-full max-w-md rounded-2xl p-6 border border-amber-400/35 bg-slate-900 space-y-4 shadow-2xl text-white">
             <div className="w-12 h-12 mx-auto rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center">

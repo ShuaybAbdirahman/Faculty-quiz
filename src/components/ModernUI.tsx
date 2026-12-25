@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, LockOpen, Play, Star } from "lucide-react";
 import { appOwner, type Faculty } from "../data/quizData";
 import { useApp } from "../context/AppContext";
 import { argbToHex, darkenHex } from "../lib/i18n";
-import hiraalLogoImg from "../assets/images/hiraal_brand_logo_1795488212099.jpg";
+import hiraalLogoImg from "../assets/images/hiraal_logo_sm.jpg";
 
 export function HiraalLogoMark({ size = 24, className = "" }: { size?: number; className?: string }) {
   return (
@@ -38,20 +38,23 @@ export function HiraalBrandIcon({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-white/30 shadow-lg shrink-0 flex items-center justify-center ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-[#D8A04D]/40 shadow-md shrink-0 flex items-center justify-center ${className}`}
       style={{
         width: size,
         height: size,
-        background: "linear-gradient(135deg, #1E3A8A 0%, #0284C7 65%, #06B6D4 100%)",
+        background: "#11213A",
       }}
     >
       {!imgFailed ? (
         <img
           src={hiraalLogoImg}
           alt="HIRAAL logo"
+          width={size}
+          height={size}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className="w-full h-full object-cover scale-[1.24] select-none"
+          className="w-full h-full object-cover select-none"
         />
       ) : (
         <HiraalLogoMark size={Math.round(size * 0.72)} />
@@ -211,7 +214,7 @@ export function FacultyBanner({
             height: circleSize,
             background: "rgba(255,255,255,0.14)",
             border: "1.4px solid rgba(255,255,255,0.40)",
-            boxShadow: "0 0 24px 2px rgba(255,255,255,0.25)",
+            boxShadow: "0 0 12px rgba(255,255,255,0.18)",
             animationDelay: float ? `${floatDelay}ms` : undefined,
           }}
         >

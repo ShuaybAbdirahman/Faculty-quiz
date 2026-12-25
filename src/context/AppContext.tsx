@@ -378,7 +378,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           aria-live="polite"
           className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 px-4 max-w-[92vw]"
         >
-          <div className="rounded-xl bg-[#10182E]/95 backdrop-blur-md text-white text-sm font-semibold px-4 py-3 shadow-2xl border border-white/15 animate-rise">
+          <div className="rounded-xl bg-[#10182E]/[0.97] text-white text-sm font-semibold px-4 py-3 shadow-xl border border-white/15 animate-rise">
             {toast}
           </div>
         </div>

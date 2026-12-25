@@ -110,7 +110,7 @@ export function SchoolForm4Screen({
       }}
     >
       {/* Single-Row Top Bar */}
-      <header className="border-b border-white/15 relative z-30 bg-[#062147]/92 backdrop-blur-xl">
+      <header className="border-b border-white/15 relative z-30 bg-[#062147]/[0.97]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -145,7 +145,7 @@ export function SchoolForm4Screen({
 
       <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-28 space-y-5">
         {/* Clean Concise Stage Header + 3 Stage Tabs */}
-        <section className="rounded-3xl p-5 sm:p-6 border border-[#7CB7FF]/35 bg-white/[0.08] backdrop-blur-md space-y-4">
+        <section className="rounded-3xl p-5 sm:p-6 border border-[#7CB7FF]/35 bg-white/[0.08] space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#BFDBFE]">
               <GraduationCap className="w-4 h-4 text-[#93C5FD]" />

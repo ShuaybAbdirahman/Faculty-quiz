@@ -186,7 +186,7 @@ export function SettingsScreen({
       <header
         className={`border-b ${
           darkMode ? "border-white/10 bg-[#0B1226]/90" : "border-slate-200 bg-white/90"
-        } backdrop-blur-md sticky top-0 z-20`}
+        } sticky top-0 z-20`}
       >
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-2">
           <button
