@@ -52,6 +52,21 @@
   transform: translateY(0) scale(0.985);
 }
 
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background: #F59E0B;
+  color: #060B1E;
+  font-weight: 800;
+  padding: 0.85rem 1.25rem;
+  font-size: 0.95rem;
+}
+.btn-gold:active {
+  transform: scale(0.98);
+}
+
 @layer base {
   html,
   body {
