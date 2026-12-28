@@ -28,7 +28,7 @@ function drawSomaliStar(
 /**
  * Draws the official HIRAAL promotional poster in Somalia Flag Blue
  * in either Post (3:4, 1080x1440) or TikTok & WhatsApp Status (9:16, 1080x1920)
- * with School (June 2027), Diyaarinta Jaamacadda JUS (5 Maado, Oct 2027), University (RIASEC), and real scannable QR code.
+ * with the Faculty Quiz (RIASEC), 14 Faculties, Pro Student Hub, and real scannable QR code.
  */
 export function renderCaawiyePromoPoster(
   canvas: HTMLCanvasElement,
@@ -43,12 +43,12 @@ export function renderCaawiyePromoPoster(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // 1. Somalia Flag Blue Executive Background Gradient
+  // 1. Midnight Navy & Royal Indigo Executive Background Gradient
   const bg = ctx.createLinearGradient(0, 0, w * 0.2, h);
-  bg.addColorStop(0, "#071E44");
-  bg.addColorStop(0.45, "#0F4085");
-  bg.addColorStop(0.8, "#165FB8");
-  bg.addColorStop(1, "#061A3B");
+  bg.addColorStop(0, "#050C1F");
+  bg.addColorStop(0.45, "#0C1A47");
+  bg.addColorStop(0.75, "#1B3280");
+  bg.addColorStop(1, "#050C1F");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
@@ -117,7 +117,7 @@ export function renderCaawiyePromoPoster(
 
   ctx.fillStyle = "#BFDBFE";
   ctx.font = '700 20px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText("SCHOOL  ·  DIYAARINTA JAAMACADDA  ·  UNIVERSITY", badgeX + badgeSize + 24, badgeY + 62);
+  ctx.fillText("HAGAHA KULLIYADDA  ·  HEL KULLIYADDA KUGU HABBOON", badgeX + badgeSize + 24, badgeY + 62);
 
   // Right Flag Badge Tag
   ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
@@ -139,56 +139,56 @@ export function renderCaawiyePromoPoster(
   ctx.textAlign = "left";
   ctx.fillStyle = "#FFFFFF";
   ctx.font = '800 62px "Outfit", "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText("Safarkaaga Waxbarasho", 76, heroY);
+  ctx.fillText("HAGAHA KULLIYADDA", 76, heroY);
 
-  ctx.fillStyle = "#FFC93C";
-  ctx.font = '800 58px "Outfit", "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText("Hal Meel Ku Diyaari", 76, heroY + 70);
+  ctx.fillStyle = "#F5C542";
+  ctx.font = '800 54px "Outfit", "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText("Hel Kulliyadda Kugu Habboon", 76, heroY + 72);
 
   ctx.fillStyle = "rgba(235, 245, 255, 0.9)";
   ctx.font = '500 23px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText("Imtixaanka Qaranka, Gelitaanka Jaamacadaha (5 Maado) & Kulliyadda", 76, heroY + 148);
+  ctx.fillText("25-30 Su'aalood · 14 Kulliyadood · Af-Soomaali Bilaash Ah", 76, heroY + 148);
 
-  // 4. Three Distinct Colored Stage Cards
+  // 4. Three Distinct Faculty Quiz Showcase Cards
   const cards = [
     {
       num: "01",
-      tag: "QEYBTA 1AAD · SCHOOL FORM 4",
-      title: "Dugsiga Sare · Form 4 (12 Maado)",
-      sub: "June 2027 · Sirta Top-10 & Ranking",
-      topStat: "PDFs: Free",
-      botStat: "Rukun $0.25+ · Total -20%",
-      c1: "#4189DD",
-      c2: "#165FB8",
-      numBg: "#FFFFFF",
-      numFg: "#0A2B5E",
-      border: "rgba(255, 255, 255, 0.35)",
+      tag: "IMTIXAANKA · RIASEC",
+      title: "Ogow Kulliyadda Kugu Habboon",
+      sub: "25-30 Su'aalood · Ku dhawaad 8 daqiiqo",
+      topStat: "Af-Soomaali: Free",
+      botStat: "Natiijada Top 3",
+      c1: "#1D4ED8",
+      c2: "#0F2969",
+      numBg: "#F5C542",
+      numFg: "#071029",
+      border: "rgba(245, 197, 66, 0.48)",
     },
     {
       num: "02",
-      tag: "QEYBTA 2AAD · DIYAARINTA JAAMACADDA",
-      title: "Gelitaanka Jaamacadaha (5 Maado)",
-      sub: "4 Saynis + Ingiriisi (Oct 2027) · Ranking",
-      topStat: "PDFs: Free",
-      botStat: "Rukun $0.25+ · Total -20%",
+      tag: "SAHAMINTA · 14 KULLIYADOOD",
+      title: "Isbarbar Dhig & Waaxaha",
+      sub: "Faahfaahin, shaqooyin & talooyin waxtar leh",
+      topStat: "14 Kulliyadood",
+      botStat: "3 Luqadood (SO / EN / AR)",
       c1: "#059669",
-      c2: "#047857",
+      c2: "#064E3B",
       numBg: "#FFFFFF",
       numFg: "#064E3B",
       border: "rgba(167, 243, 208, 0.42)",
     },
     {
       num: "03",
-      tag: "QEYBTA 3AAD · UNIVERSITY & UNLOCK+",
-      title: "Hagaha Kulliyadda & Unlock+ Hub",
-      sub: "RIASEC · 14 Kulliyadood · 6 Qaybood",
-      topStat: "RIASEC: Free",
-      botStat: "Rukun $0.25+ · Total -20%",
-      c1: "#4338CA",
-      c2: "#312E81",
-      numBg: "#FFC93C",
-      numFg: "#051428",
-      border: "rgba(255, 201, 60, 0.55)",
+      tag: "PRO STUDENT HUB",
+      title: "Khariidadaha AI & Injineernimada",
+      sub: "70 Su'aalood oo waaxeed, GPA & Qorshaha 90-ka maalmood",
+      topStat: "Pro: $0.25+",
+      botStat: "Qalab ku xiran qalabkaaga",
+      c1: "#312E81",
+      c2: "#171547",
+      numBg: "#F5C542",
+      numFg: "#071029",
+      border: "rgba(245, 197, 66, 0.55)",
     },
   ];
 
@@ -270,8 +270,8 @@ export function renderCaawiyePromoPoster(
   ctx.stroke();
 
   const metrics = [
-    { val: "12 Maado", lbl: "Form 4 Exam" },
-    { val: "5 Maado", lbl: "Gelitaan (4 Saynis + EN)" },
+    { val: "14 Kulliyad", lbl: "RIASEC & Waaxaha" },
+    { val: "25-30 Su'aal", lbl: "~8 Daqiiqo oo Bilaash" },
     { val: "14", lbl: "Kulliyadood" },
     { val: "Af-Soomaali", lbl: "100% Bilaash" },
   ];
@@ -479,8 +479,8 @@ export function PromoPosterModal({ onClose }: { onClose: () => void }) {
           });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
-              title: "HIRAAL · School, Diyaarinta Jaamacadda & University",
-              text: `Barnaamijka HIRAAL (School Form 4, Diyaarinta Jaamacadda & University): ${qrUrl}`,
+              title: "Hagaha Kulliyadda | Hel Kulliyadda Kugu Habboon",
+              text: `Ogow kulliyadda kugu habboon (14 kulliyadood, Af-Soomaali bilaash): ${qrUrl}`,
               files: [file],
             });
             return;
@@ -489,8 +489,8 @@ export function PromoPosterModal({ onClose }: { onClose: () => void }) {
       }
       if (navigator.share) {
         await navigator.share({
-          title: "HIRAAL · School, Diyaarinta Jaamacadda & University",
-          text: "Barnaamijka HIRAAL ee ardayda Soomaaliyeed!",
+          title: "Hagaha Kulliyadda | Hel Kulliyadda Kugu Habboon",
+          text: "Ogow kulliyadda jaamacadeed ee kugu habboon!",
           url: qrUrl,
         });
         return;

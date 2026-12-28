@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Crown,
   HelpCircle,
-  Lock,
-  LockOpen,
   Moon,
   Scale,
   Sparkles,
@@ -16,8 +14,7 @@ import { useApp } from "../context/AppContext";
 import { argbToHex } from "../lib/i18n";
 import type { FacultyMatch } from "../lib/scoring";
 import { buildComparisonMatrix, type DecisionPriorityWeights } from "../lib/careerFitInsights";
-import { FacultyBanner, Footer, ProBadge } from "../components/ModernUI";
-import { ProContentShield } from "../components/ProContentShield";
+import { FacultyBanner, Footer } from "../components/ModernUI";
 
 const PRIORITY_PRESETS: {
   id: string;
@@ -32,16 +29,20 @@ const PRIORITY_PRESETS: {
 
 export function CompareScreen({
   matches,
+  initialAId,
   onBack,
-  onOpenPaywall,
 }: {
   matches: FacultyMatch[];
+  initialAId?: string;
   onBack: () => void;
-  onOpenPaywall: () => void;
 }) {
-  const { tr, trf, tx, txl, rtl, darkMode, setDarkMode, proActive } = useApp();
-  const [aId, setAId] = useState(matches[0]?.f.id ?? faculties[0].id);
-  const [bId, setBId] = useState(matches[1]?.f.id ?? faculties[1].id);
+  const { tr, trf, tx, txl, rtl, darkMode, setDarkMode } = useApp();
+  const defaultA = initialAId ?? matches[0]?.f.id ?? faculties[0].id;
+  const fallbackB = faculties.find((f) => f.id !== defaultA)?.id ?? faculties[1].id;
+  const [aId, setAId] = useState(defaultA);
+  const [bId, setBId] = useState(
+    matches[1]?.f.id && matches[1].f.id !== defaultA ? matches[1].f.id : fallbackB
+  );
   const [priorityId, setPriorityId] = useState<string>("balanced");
 
   const getF = (id: string): Faculty => faculties.find((f) => f.id === id) ?? faculties[0];
@@ -121,46 +122,46 @@ export function CompareScreen({
       </header>
 
       <main className="max-w-4xl w-full mx-auto px-4 pt-5 pb-10 flex-1 space-y-5">
-        {/* Interactive Priority Weight Selector (Unlock+ only, balanced default when free) */}
-        {proActive && (
-          <section
-            className={`rounded-2xl p-4 border space-y-3 ${
-              darkMode ? "bg-[#121A30] border-white/12" : "bg-white border-slate-200 shadow-xs"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <Scale className="w-4 h-4 text-[#5D7BFF]" />
-                <span className="font-head font-extrabold text-sm">
-                  Miisaanka Go'aankaaga (Maxaa kuu muhiimsan?)
-                </span>
-              </div>
-              <span className="text-xs opacity-65">Dhibcuhu si toos ah ayay isu beddelaan</span>
+        {/* Interactive Priority Weight Selector (100% Free) */}
+        <section
+          className={`rounded-2xl p-4 border space-y-3 ${
+            darkMode ? "bg-[#0B1530] border-white/12" : "bg-white border-slate-200 shadow-xs"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Scale className="w-4 h-4 text-[#B78300] dark:text-[#F5C542]" />
+              <span className="font-head font-extrabold text-sm">
+                Miisaanka Go'aankaaga (Maxaa kuu muhiimsan?)
+              </span>
             </div>
+            <span className="text-xs opacity-65">Dhibcuhu si toos ah ayay isu beddelaan</span>
+          </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {PRIORITY_PRESETS.map((preset) => {
-                const active = preset.id === priorityId;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => setPriorityId(preset.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                      active
-                        ? "bg-[#3B5BDB] text-white border-[#3B5BDB]"
-                        : darkMode
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {PRIORITY_PRESETS.map((preset) => {
+              const active = preset.id === priorityId;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setPriorityId(preset.id)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    active
+                      ? darkMode
+                        ? "bg-[#F5C542] text-[#071029] border-[#F5C542]"
+                        : "bg-[#0B1B46] text-[#F5C542] border-[#0B1B46]"
+                      : darkMode
                         ? "bg-white/[0.04] border-white/15 text-white/85 hover:bg-white/[0.1]"
                         : "bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100"
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Free Side-by-Side Faculty Comparison */}
         <div>
@@ -262,98 +263,57 @@ export function CompareScreen({
           </div>
         </div>
 
-        {/* Unlock+ Decision Verdict & Hybrid Combo Matrix */}
-        {!proActive ? (
-          <section
-            className="rounded-3xl p-5 sm:p-6 border border-[#FFC93C]/40 shadow-lg space-y-4 text-white"
-            style={{
-              background:
-                "linear-gradient(145deg, rgba(255,201,60,0.12) 0%, rgba(15,27,76,0.92) 48%, rgba(22,19,68,0.95) 100%)",
-            }}
-          >
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="inline-flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-xl bg-[#FFC93C]/18 border border-[#FFC93C]/45 text-[#FFD86B] flex items-center justify-center shrink-0">
-                  <Lock className="w-4 h-4" />
-                </span>
-                <div>
-                  <div className="text-[11px] font-black uppercase tracking-wider text-[#FFD86B]">
-                    Xukunka Go'aanka &amp; Miisaanka (Unlock+)
-                  </div>
-                  <div className="text-xs text-white/75">
-                    Miisaanka Xiisaha vs Kartida vs Suuqa &amp; Isku-darka Xirfadaha
-                  </div>
-                </div>
-              </div>
-              <ProBadge small />
+        {/* Decision Verdict & Hybrid Combo Matrix (100% Free) */}
+        <section
+          className={`rounded-2xl p-5 border space-y-4 ${
+            darkMode
+              ? "bg-[#0B1530] border-[#F5C542]/30 text-white"
+              : "bg-amber-50/60 border-amber-200 text-slate-900"
+          }`}
+        >
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#B78300] dark:text-[#F5C542]">
+              <Sparkles className="w-4 h-4" />
+              <span>Xukunka Go'aanka HIRAAL</span>
             </div>
+            <h3 className="font-head font-extrabold text-lg leading-snug">
+              {matrix.verdictTitle}
+            </h3>
+            <p className="text-xs sm:text-sm opacity-85 leading-relaxed">
+              {matrix.verdictBody}
+            </p>
+          </div>
 
-            <button
-              type="button"
-              onClick={onOpenPaywall}
-              className="w-full sm:w-auto px-5 h-11 rounded-xl bg-[#FFC93C] hover:bg-[#FFD55A] text-[#050A1C] font-head font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
-            >
-              <LockOpen className="w-4 h-4" />
-              <span>Fur University Unlock+</span>
-            </button>
-          </section>
-        ) : (
-          <ProContentShield
-            active={proActive}
-            sectionLabel="Qeybta 3aad · Isbarbardhigga Pro Matrix"
+          <div
+            className={`rounded-2xl p-4 border space-y-1.5 ${
+              darkMode ? "bg-white/[0.04] border-white/12" : "bg-white border-slate-200"
+            }`}
           >
-            <section
-              className={`rounded-3xl p-5 border space-y-4 ${
-                darkMode
-                  ? "bg-[#121A30] border-[#FFC93C]/35 text-white"
-                  : "bg-indigo-50/75 border-indigo-200 text-slate-900"
-              }`}
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FFC93C]">
-                  <Sparkles className="w-4 h-4" />
-                  <span>Xukunka Go'aanka HIRAAL</span>
-                </div>
-                <h3 className="font-head font-extrabold text-lg leading-snug">
-                  {matrix.verdictTitle}
-                </h3>
-                <p className="text-xs sm:text-sm opacity-85 leading-relaxed">
-                  {matrix.verdictBody}
-                </p>
-              </div>
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#B78300] dark:text-[#F5C542]">
+              Isku-darka Labada Kulliyadood (Skill Synergy)
+            </div>
+            <p className="text-xs sm:text-sm opacity-90 leading-relaxed">
+              {matrix.hybridComboNote}
+            </p>
+          </div>
 
-              <div
-                className={`rounded-2xl p-4 border space-y-1.5 ${
-                  darkMode ? "bg-white/[0.04] border-white/12" : "bg-white border-slate-200"
-                }`}
-              >
-                <div className="text-xs font-extrabold uppercase tracking-wider text-[#5D7BFF]">
-                  Isku-darka Labada Kulliyadood (Skill Synergy)
-                </div>
-                <p className="text-xs sm:text-sm opacity-90 leading-relaxed">
-                  {matrix.hybridComboNote}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider opacity-75">
-                  <HelpCircle className="w-3.5 h-3.5" />
-                  <span>3 Su'aalood oo Go'aan-qaadasho ah</span>
-                </div>
-                <ol className="space-y-1.5">
-                  {matrix.decisionQuestions.map((q, idx) => (
-                    <li key={idx} className="text-xs sm:text-[13px] opacity-90 flex items-start gap-2 leading-relaxed">
-                      <span className="font-head font-extrabold text-[#5D7BFF] shrink-0">
-                        {idx + 1}.
-                      </span>
-                      <span>{q}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </section>
-          </ProContentShield>
-        )}
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider opacity-75">
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>3 Su'aalood oo Go'aan-qaadasho ah</span>
+            </div>
+            <ol className="space-y-1.5">
+              {matrix.decisionQuestions.map((q, idx) => (
+                <li key={idx} className="text-xs sm:text-[13px] opacity-90 flex items-start gap-2 leading-relaxed">
+                  <span className="font-head font-extrabold text-[#B78300] dark:text-[#F5C542] shrink-0">
+                    {idx + 1}.
+                  </span>
+                  <span>{q}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
         <Footer />
       </main>

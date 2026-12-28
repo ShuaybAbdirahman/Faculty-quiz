@@ -12,13 +12,11 @@ import {
   HelpCircle,
   Lightbulb,
   ListChecks,
-  LockOpen,
   Moon,
   RotateCcw,
   Sparkles,
   Sun,
 } from "lucide-react";
-import type { Faculty } from "../data/quizData";
 import { useApp } from "../context/AppContext";
 import { backendEnabled } from "../lib/config";
 import { argbToHex, darkenHex, hexToRgba, plainFacultyName } from "../lib/i18n";
@@ -30,15 +28,12 @@ import {
   FacultyBanner,
   FacultyIcon,
   Footer,
-  ProBadge,
   ProgressRing,
 } from "../components/ModernUI";
-import { ProContentShield } from "../components/ProContentShield";
 import { ShareSection } from "../components/ShareCard";
 import { SaveResultCard } from "../components/SaveResultCard";
 import { ReviewCard } from "../components/ReviewsComponents";
 import { FacultyFunPromptCard } from "../components/FacultyFunPromptCard";
-import { ProEntryCard } from "./ProGuideScreen";
 
 function Heading({ icon, label }: { icon: React.ReactNode; label: string }) {
   const { tr } = useApp();
@@ -270,8 +265,6 @@ export function ResultScreen({
   profile,
   onCompare,
   onRestart,
-  onOpenPro,
-  onOpenPaywall,
 }: {
   matches: FacultyMatch[];
   answered: number;
@@ -279,10 +272,8 @@ export function ResultScreen({
   profile: string[];
   onCompare: () => void;
   onRestart: () => void;
-  onOpenPro: (faculty: Faculty) => void;
-  onOpenPaywall: () => void;
 }) {
-  const { tr, trf, tx, darkMode, setDarkMode, userName, showToast, proActive } = useApp();
+  const { tr, trf, tx, darkMode, setDarkMode, userName, showToast } = useApp();
   const confident = answered >= minNeeded(planLen);
   const [celebrate, setCelebrate] = useState(confident);
 
@@ -411,28 +402,17 @@ export function ResultScreen({
         {/* Interactive Faculty Icebreaker right under Top Result */}
         {top.length > 0 && <FacultyFunPromptCard top={top} />}
 
-        {/* Top Row: Share Card + Pro Entry Card Side-by-Side on Desktop */}
+        {/* Share Card (100% Free) */}
         {top.length > 0 && (
-          <div className="grid lg:grid-cols-12 gap-5 items-start">
-            <div className={confident ? "lg:col-span-6" : "lg:col-span-12"}>
-              <ShareSection
-                name={userName}
-                entries={top.map((m) => ({
-                  faculty: m.f,
-                  name: plainFacultyName(tx(m.f.name)),
-                  percent: m.percent,
-                }))}
-              />
-            </div>
-
-            {confident && (
-              <div className="lg:col-span-6">
-                <ProEntryCard
-                  entries={top.map((m) => ({ f: m.f, percent: m.percent }))}
-                  onOpenPro={onOpenPro}
-                />
-              </div>
-            )}
+          <div className="max-w-2xl mx-auto">
+            <ShareSection
+              name={userName}
+              entries={top.map((m) => ({
+                faculty: m.f,
+                name: plainFacultyName(tx(m.f.name)),
+                percent: m.percent,
+              }))}
+            />
           </div>
         )}
 
@@ -454,87 +434,63 @@ export function ResultScreen({
             <ResultCard key={m.f.id} rank={i + 1} m={m} />
           ))}
 
-          {/* Unique HIRAAL Unlock+: Personal Career & 30-Day Decision Strategy */}
+          {/* Personal Career & 30-Day Decision Strategy (100% Free) */}
           {strategy && (
-            <ProContentShield
-              active={proActive}
-              sectionLabel="Qeybta 3aad · Qorshaha Go'aanka & 30-ka Maalmood"
+            <section
+              className={`mt-5 rounded-[22px] p-5 border ${
+                darkMode
+                  ? "bg-[#0D1A3D] border-[#F5C542]/30 text-white"
+                  : "bg-amber-50/60 border-amber-200 text-slate-900"
+              }`}
             >
-              <section
-                className={`mt-5 rounded-[22px] p-5 border ${
-                  darkMode
-                    ? "bg-[#121A30] border-[#FFC93C]/35 text-white"
-                    : "bg-indigo-50/70 border-indigo-200 text-slate-900"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-[#FFC93C]" />
-                    <h3 className="font-head font-extrabold text-base sm:text-lg">
-                      Qorshaha Go'aanka &amp; 30-ka Maalmood (Gaar Kuu ah)
-                    </h3>
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#D9A126] dark:text-[#F5C542]" />
+                <h3 className="font-head font-extrabold text-base sm:text-lg">
+                  Qorshaha Go'aanka &amp; 30-ka Maalmood
+                </h3>
+              </div>
+
+              <div className="mt-4 space-y-4">
+                <div
+                  className={`rounded-2xl p-4 border space-y-1.5 ${
+                    darkMode
+                      ? "bg-white/[0.04] border-white/12"
+                      : "bg-white border-slate-200"
+                  }`}
+                >
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#B78300] dark:text-[#F5C542]">
+                    {strategy.clarityTitle} · Farqiga #1 vs #2: {strategy.gap}%
                   </div>
-                  <ProBadge small />
+                  <p className="text-sm leading-relaxed opacity-90">{strategy.claritySummary}</p>
+                  <p className="text-xs sm:text-[13px] opacity-80 leading-relaxed pt-1">
+                    <strong>Falanqaynta Tiirarka ({strategy.strongestPillar} vs {strategy.growthPillar}):</strong>{" "}
+                    {strategy.pillarAdvice}
+                  </p>
                 </div>
 
-                {proActive ? (
-                  <div className="mt-4 space-y-4">
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {strategy.actionPlan30Days.map((step) => (
                     <div
-                      className={`rounded-2xl p-4 border space-y-1.5 ${
+                      key={step.weekLabel}
+                      className={`rounded-2xl p-3.5 border space-y-1.5 ${
                         darkMode
-                          ? "bg-white/[0.04] border-white/12"
+                          ? "bg-white/[0.04] border-white/10"
                           : "bg-white border-slate-200"
                       }`}
                     >
-                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#FFC93C]">
-                        {strategy.clarityTitle} · Farqiga #{1} vs #{2}: {strategy.gap}%
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#B78300] dark:text-[#F5C542]">
+                        <CalendarCheck className="w-3.5 h-3.5" />
+                        <span>{step.weekLabel}</span>
                       </div>
-                      <p className="text-sm leading-relaxed opacity-90">{strategy.claritySummary}</p>
-                      <p className="text-xs sm:text-[13px] opacity-80 leading-relaxed pt-1">
-                        <strong>Falanqaynta Tiirarka ({strategy.strongestPillar} vs {strategy.growthPillar}):</strong>{" "}
-                        {strategy.pillarAdvice}
-                      </p>
+                      <div className="font-head font-bold text-sm leading-snug">{step.title}</div>
+                      <p className="text-xs opacity-80 leading-relaxed">{step.detail}</p>
                     </div>
+                  ))}
+                </div>
 
-                    <div className="grid sm:grid-cols-3 gap-3">
-                      {strategy.actionPlan30Days.map((step) => (
-                        <div
-                          key={step.weekLabel}
-                          className={`rounded-2xl p-3.5 border space-y-1.5 ${
-                            darkMode
-                              ? "bg-white/[0.04] border-white/10"
-                              : "bg-white border-slate-200"
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#5D7BFF]">
-                            <CalendarCheck className="w-3.5 h-3.5" />
-                            <span>{step.weekLabel}</span>
-                          </div>
-                          <div className="font-head font-bold text-sm leading-snug">{step.title}</div>
-                          <p className="text-xs opacity-80 leading-relaxed">{step.detail}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <p className="text-xs opacity-85 leading-relaxed">{strategy.marketAdvantageNote}</p>
-                  </div>
-                ) : (
-                  <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p className="text-xs sm:text-sm opacity-80 leading-relaxed">
-                      Falanqaynta farqiga &amp; qorshaha 30-ka maalmood (University Unlock+).
-                    </p>
-                    <button
-                      type="button"
-                      onClick={onOpenPaywall}
-                      className="shrink-0 px-4 h-10 rounded-xl bg-[#FFC93C] hover:bg-[#FFD55A] text-[#050A1C] font-head font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <LockOpen className="w-3.5 h-3.5" />
-                      <span>{tr("Fur University Unlock+")}</span>
-                    </button>
-                  </div>
-                )}
-              </section>
-            </ProContentShield>
+                <p className="text-xs opacity-85 leading-relaxed">{strategy.marketAdvantageNote}</p>
+              </div>
+            </section>
           )}
         </div>
 

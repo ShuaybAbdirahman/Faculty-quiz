@@ -12,12 +12,12 @@ export interface HeroTickerSlide {
 
 /**
  * Automatic Friday Eve / Friday Day Salawat reminder:
- * - Thursday >= 18:00 through Friday < 07:00 => Friday Night ("Caawa waa habeen Jimce ah...")
- * - Friday >= 07:00 through Friday < 18:00   => Friday Day ("Maanta waa maalin Jimce ah...")
+ * - Thursday >= 18:00 through Friday < 07:00 => Friday Night
+ * - Friday >= 07:00 through Friday < 18:00   => Friday Day
  * - All other times                          => null
  */
 export function getFridaySalawatSlide(now: Date = new Date()): HeroTickerSlide | null {
-  const day = now.getDay(); // 4 = Thursday, 5 = Friday
+  const day = now.getDay();
   const hour = now.getHours();
 
   const isFridayNight = (day === 4 && hour >= 18) || (day === 5 && hour < 7);
@@ -26,11 +26,7 @@ export function getFridaySalawatSlide(now: Date = new Date()): HeroTickerSlide |
   if (isFridayNight) {
     return {
       id: "friday_night_salawat",
-      tag: {
-        so: "Habeenka Jimcaha",
-        en: "Friday Night",
-        ar: "ليلة الجمعة",
-      },
+      tag: { so: "Habeenka Jimcaha", en: "Friday Night", ar: "ليلة الجمعة" },
       text: {
         so: "Caawa waa habeen Jimce ah, ku salli Nabiga (SCW)",
         en: "Tonight is Friday night, send blessings upon the Prophet (PBUH)",
@@ -44,11 +40,7 @@ export function getFridaySalawatSlide(now: Date = new Date()): HeroTickerSlide |
   if (isFridayDay) {
     return {
       id: "friday_day_salawat",
-      tag: {
-        so: "Maalinta Jimcaha",
-        en: "Blessed Friday",
-        ar: "يوم الجمعة",
-      },
+      tag: { so: "Maalinta Jimcaha", en: "Blessed Friday", ar: "يوم الجمعة" },
       text: {
         so: "Maanta waa maalin Jimce ah, ku salli Nabiga (SCW)",
         en: "Today is Friday, send blessings upon the Prophet (PBUH)",
@@ -64,62 +56,12 @@ export function getFridaySalawatSlide(now: Date = new Date()): HeroTickerSlide |
 
 export const baseHeroSlides: HeroTickerSlide[] = [
   {
-    id: "hiraal_brand",
-    tag: { so: "HIRAAL", en: "HIRAAL", ar: "هيرال" },
+    id: "faculty_guide_brand",
+    tag: { so: "Hagaha Kulliyadda", en: "Faculty Guide", ar: "دليل الكليات" },
     text: {
-      so: "School · Diyaarinta Jaamacadda · University (Hal Meel)",
-      en: "School · University Prep · Faculty Guide Platform",
-      ar: "المدرسة · الإعداد الجامعي · الجامعة",
-    },
-    accent: "sky",
-  },
-  {
-    id: "school_june_2027",
-    tag: { so: "School", en: "School", ar: "الثانوية" },
-    text: {
-      so: "Form 4 National Exam (June 2027) · Diyaar",
-      en: "Form 4 National Exam (June 2027) · Ready",
-      ar: "الامتحان الوطني للثانوية (يونيو ٢٠٢٧)",
-    },
-    accent: "sky",
-  },
-  {
-    id: "gap_oct_2027",
-    tag: { so: "Diyaarinta", en: "Uni Prep", ar: "الإعداد الجامعي" },
-    text: {
-      so: "Gelitaanka Jaamacadaha: 5 Maado (4 Saynis + EN · Oct 2027)",
-      en: "University Entrance: 5 Subjects (4 Science + EN · Oct 2027)",
-      ar: "اختبارات القبول الجامعي: 5 مواد (أكتوبر ٢٠٢٧)",
-    },
-    accent: "emerald",
-  },
-  {
-    id: "predict_exam_price",
-    tag: { so: "HIRAAL Pro", en: "HIRAAL Pro", ar: "HIRAAL Pro" },
-    text: {
-      so: "Toddobaadle $0.50 · Bille $1.20 · Sannadle $5.00",
-      en: "Weekly $0.50 · Monthly $1.20 · Yearly $5.00",
-      ar: "أسبوعي 0.50$ · شهري 1.20$ · سنوي 5.00$",
-    },
-    accent: "gold",
-  },
-  {
-    id: "university_guide",
-    tag: { so: "University", en: "University", ar: "الجامعة" },
-    text: {
-      so: "Hagaha Kulliyadda: 14 Kulliyadood (RIASEC)",
-      en: "Faculty Guide: 14 University Faculties",
-      ar: "دليل الكليات: ١٤ كلية جامعية",
-    },
-    accent: "violet",
-  },
-  {
-    id: "founder",
-    tag: { so: "Aasaasaha", en: "Founder", ar: "المؤسس" },
-    text: {
-      so: "Aasaasaha HIRAAL: ShuaybAbdirahman",
-      en: "HIRAAL Founder: ShuaybAbdirahman",
-      ar: "مؤسس هيرال: ShuaybAbdirahman",
+      so: "Hel Kulliyadda Kugu Habboon: 14 Kulliyadood (RIASEC)",
+      en: "Find Your Best-Fit University Faculty: 14 Faculties",
+      ar: "اكتشف الكلية الأنسب لك: ١٤ كلية جامعية",
     },
     accent: "gold",
   },
@@ -127,41 +69,91 @@ export const baseHeroSlides: HeroTickerSlide[] = [
     id: "somali_free",
     tag: { so: "Af-Soomaali", en: "Somali Free", ar: "الصومالية مجاناً" },
     text: {
-      so: "Af-Soomaaliga: 100% Bilaash (School, Diyaarinta & Uni)",
-      en: "Somali Language: 100% Free Across HIRAAL",
+      so: "Af-Soomaali Bilaash: Imtixaanka iyo Natiijada oo dhan",
+      en: "Somali Language: 100% Free Quiz & Results",
       ar: "اللغة الصومالية مجانية ١٠٠٪",
     },
     accent: "emerald",
   },
   {
-    id: "pro_70_questions",
-    tag: { so: "Pro Waaxaha", en: "Pro Guide", ar: "دليل Pro" },
+    id: "quick_8_min",
+    tag: { so: "8 Daqiiqo", en: "8 Minutes", ar: "٨ دقائق" },
     text: {
-      so: "Su'aalaha Waaxaha HIRAAL Pro: 70 Su'aalood",
-      en: "HIRAAL Pro Department Guide: 70 Precision Questions",
-      ar: "دليل الأقسام HIRAAL Pro: ٧٠ سؤالاً",
-    },
-    accent: "violet",
-  },
-  {
-    id: "roadmaps_skills",
-    tag: { so: "Suuqa & Khariidadaha", en: "Career Market", ar: "سوق العمل" },
-    text: {
-      so: "Khariidadaha Kulliyadaha & Warbixinta Suuqa Shaqada 2030",
-      en: "Faculty Career Roadmaps & 2030 Job Market Outlook",
-      ar: "خارطة طريق الكليات وتوقعات سوق العمل ٢٠٣٠",
+      so: "25-30 Su'aalood oo kooban, natiijada Top 3 isla markiiba",
+      en: "25-30 focused questions with instant Top 3 faculty matches",
+      ar: "٢٥-٣٠ سؤالاً مركزاً مع أفضل ٣ كليات فوراً",
     },
     accent: "sky",
   },
   {
-    id: "universities_jobs",
-    tag: { so: "HIRAAL Pro Hub", en: "HIRAAL Pro Hub", ar: "مركز HIRAAL Pro" },
+    id: "pro_roadmaps",
+    tag: { so: "Khariidadaha", en: "Roadmaps", ar: "خارطة الطريق" },
     text: {
-      so: "Jaamacadaha Soomaaliya, Xisaabiyaha GPA & Dadka Caanka ah",
-      en: "Somalia Universities, GPA Planner & 21st-Century Pioneers",
-      ar: "جامعات الصومال وحاسبة المعدل وروّاد القرن ٢١",
+      so: "Khariidadaha AI, Injineernimada & 14-ka Kulliyadood",
+      en: "AI, Engineering & All 14 Faculty Career Roadmaps",
+      ar: "خارطة طريق الذكاء الاصطناعي والهندسة والكليات",
+    },
+    accent: "gold",
+  },
+  {
+    id: "pro_70_questions",
+    tag: { so: "Hagaha Waaxda", en: "Pro Guide", ar: "دليل الأقسام" },
+    text: {
+      so: "70 Su'aalood oo ku saabsan doorashada waaxdaada saxda ah",
+      en: "70 Precision Questions to Pick Your Exact Department",
+      ar: "٧٠ سؤالاً دقيقاً لاختيار تخصصك الجامعي",
+    },
+    accent: "violet",
+  },
+  {
+    id: "checklist_90_days",
+    tag: { so: "90-Maalmood", en: "90-Day Plan", ar: "خطة ٩٠ يوماً" },
+    text: {
+      so: "Qorshaha 90-ka Maalmood ee diyaarinta jaamacaddaada",
+      en: "90-Day Checklist to Launch Your University Journey",
+      ar: "قائمة ٩٠ يوماً للانطلاق في رحلتك الجامعية",
+    },
+    accent: "emerald",
+  },
+  {
+    id: "somalia_universities",
+    tag: { so: "Jaamacadaha", en: "Universities", ar: "الجامعات" },
+    text: {
+      so: "Isbarbar dhig Jaamacadaha Soomaaliya & Deeqaha Caalamiga ah",
+      en: "Compare Somalia Universities & Global Scholarships",
+      ar: "قارن بين جامعات الصومال والمنح الدولية",
+    },
+    accent: "sky",
+  },
+  {
+    id: "future_skills",
+    tag: { so: "Suuqa Shaqada", en: "Career Market", ar: "سوق العمل" },
+    text: {
+      so: "Xirfadaha mustaqbalka & warbixinta suuqa shaqada 2030",
+      en: "High-income skills & 2030 future jobs outlook",
+      ar: "المهارات المطلوبة وتوقعات سوق العمل ٢٠٣٠",
     },
     accent: "rose",
+  },
+  {
+    id: "student_tools",
+    tag: { so: "Qalabka Ardayga", en: "Student Tools", ar: "أدوات الطالب" },
+    text: {
+      so: "Xisaabiyaha GPA, jadwalka waxbarashada & diyaarinta wareysiga",
+      en: "GPA Calculator, Study Planner & Interview Prep",
+      ar: "حاسبة المعدل وجدول الدراسة والاستعداد للمقابلات",
+    },
+    accent: "violet",
+  },
+  {
+    id: "founder",
+    tag: { so: "Aasaasaha", en: "Founder", ar: "المؤسس" },
+    text: {
+      so: "Aasaasaha Hagaha Kulliyadda: ShuaybAbdirahman",
+      en: "Founded by ShuaybAbdirahman for Somali students",
+      ar: "مؤسس دليل الكليات: ShuaybAbdirahman",
+    },
+    accent: "gold",
   },
 ];
 

@@ -55,6 +55,8 @@ export function QuizScreen({
   const opts = txl(it.type === "l" ? sec.sc : it.o);
   const adapt = plan.length > 3;
   const total = adapt ? plan.length : 28;
+  const progressPct = Math.min(100, Math.round(((pos + 1) / total) * 100));
+  const remaining = Math.max(0, total - (pos + 1));
 
   const SectionIcon = SECTION_ICONS[secIdx] ?? Compass;
 
@@ -91,7 +93,7 @@ export function QuizScreen({
           ratings: masked,
         });
       }
-    }, 300);
+    }, 180);
   };
 
   const handleBack = () => {
@@ -121,181 +123,351 @@ export function QuizScreen({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Segmented progress bar counts
-  const segments = useMemo(() => {
-    const counts = sections.map((_, s) => plan.filter((i) => items[i].s === s).length);
-    if (!adapt) counts.push(25);
-    let start = 0;
-    const out: { flex: number; value: number }[] = [];
-    for (const c of counts) {
-      if (c === 0) continue;
-      const v = Math.min(1, Math.max(0, (pos + 1 - start) / c));
-      out.push({ flex: c, value: v });
-      start += c;
-    }
-    return out;
-  }, [plan, adapt, pos]);
+  const sectionMeta = useMemo(() => {
+    return sections.map((s, i) => {
+      const count = plan.filter((itemIdx) => items[itemIdx].s === i).length;
+      const isActive = i === secIdx;
+      const isDone = i < secIdx;
+      return {
+        index: i,
+        name: tx(s.n),
+        Icon: SECTION_ICONS[i] ?? Compass,
+        count,
+        isActive,
+        isDone,
+      };
+    });
+  }, [plan, secIdx, tx]);
+
+  const statusText =
+    adapt && remaining > 0 && remaining <= 2
+      ? trf("{n} su’aalood uun baa kuu haray!", { n: remaining })
+      : adapt && pos + 1 === Math.ceil(total / 2)
+        ? tr("Kala bar waad dhaaftay, natiijadaadu way soo dhowdahay.")
+        : tr("Natiijadaadu waa ay qarsoontahay ilaa dhamaadka");
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top AppBar */}
+    <div
+      className={`min-h-screen flex flex-col ${
+        darkMode ? "bg-[#050C1F] text-[#EEF3FF]" : "bg-[#F4F7FC] text-[#0B1739]"
+      }`}
+    >
+      {/* Clean Static Header with Razor-Thin Progress Rail */}
       <header
-        className={`border-b ${
-          darkMode ? "border-white/10 bg-[#0B1226]/90" : "border-slate-200 bg-white/90"
-        } sticky top-0 z-20`}
+        className={`sticky top-0 z-20 border-b ${
+          darkMode
+            ? "bg-[#071029] border-white/10"
+            : "bg-white border-slate-200"
+        }`}
       >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleBack}
-              className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
-              aria-label="Back"
+              aria-label={tr("Dib u noqo")}
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                darkMode
+                  ? "border-white/12 bg-white/[0.03] hover:bg-white/[0.08] text-slate-200"
+                  : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+              }`}
             >
-              {rtl ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
+              {rtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
             </button>
-            <h1 className="font-head font-bold text-[18px]">{tr("Hagaha Kulliyadda")}</h1>
+            <span className="font-head font-bold text-[15px] sm:text-base tracking-tight truncate">
+              {tr("Hagaha Kulliyadda")}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2 tabular-nums">
+              <span
+                className={`text-xs sm:text-[13px] font-semibold ${
+                  darkMode ? "text-slate-300" : "text-slate-600"
+                }`}
+              >
+                {trf("Su’aal {a} / {b}", { a: pos + 1, b: total })}
+              </span>
+              <span
+                className={`text-xs font-extrabold ${
+                  darkMode ? "text-[#F5C542]" : "text-[#9A6E00]"
+                }`}
+              >
+                {progressPct}%
+              </span>
+            </div>
+
             <button
               type="button"
               onClick={() => setDarkMode(!darkMode)}
               aria-label={tr(darkMode ? "Iftiin" : "Mugdi")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
+                darkMode
+                  ? "border-white/12 bg-white/[0.03] hover:bg-white/[0.08]"
+                  : "border-slate-200 bg-slate-50 hover:bg-slate-100"
+              }`}
             >
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              <span className="hidden sm:inline">{tr(darkMode ? "Iftiin" : "Mugdi")}</span>
+              {darkMode ? (
+                <Sun className="w-4 h-4 text-[#F5C542]" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#0B1B46]" />
+              )}
             </button>
           </div>
         </div>
+
+        {/* Continuous Flat Progress Rail */}
+        <div className={`h-[3px] w-full ${darkMode ? "bg-white/10" : "bg-slate-200"}`}>
+          <div
+            className={`h-full transition-[width] duration-200 ${
+              darkMode ? "bg-[#F5C542]" : "bg-[#0B1B46]"
+            }`}
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col max-w-2xl w-full mx-auto px-5 sm:px-6 pt-6 pb-10">
-        <div className="flex items-center justify-between gap-2">
-          <div className="text-sm font-semibold opacity-80 tabular-nums">
-            {trf("Su’aal {a} / {b}", { a: pos + 1, b: total })}
-          </div>
-          <div className="text-xs font-semibold opacity-65 tabular-nums">
-            {Math.round(((pos + 1) / total) * 100)}%
-          </div>
-        </div>
-
-        {adapt && total - (pos + 1) <= 2 && total - (pos + 1) > 0 ? (
-          <div className="mt-1 text-xs font-bold text-emerald-500 dark:text-emerald-400 tabular-nums">
-            {trf("{n} su’aalood uun baa kuu haray!", { n: total - (pos + 1) })}
-          </div>
-        ) : adapt && pos + 1 === Math.ceil(total / 2) ? (
-          <div className="mt-1 text-xs font-bold text-[#5D7BFF]">
-            {tr("Kala bar waad dhaaftay, natiijadaadu way soo dhowdahay.")}
-          </div>
-        ) : adapt ? (
-          <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5D7BFF]">
-            <Lock className="w-3.5 h-3.5 shrink-0" />
-            <span>{tr("Natiijadaadu waa ay qarsoontahay ilaa dhamaadka")}</span>
-          </div>
-        ) : null}
-
-        {/* Segmented Progress Bar */}
-        <div className="mt-2.5 flex gap-1.5">
-          {segments.map((seg, i) => (
+      {/* Main Static Assessment Workspace */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8">
+        {/* Compact Mobile Section Strip */}
+        <div className="lg:hidden mb-4 flex items-center gap-1.5" aria-label="Qaybaha imtixaanka">
+          {sectionMeta.map((s) => (
             <div
-              key={i}
-              style={{ flexGrow: seg.flex }}
-              className={`h-2 rounded-full overflow-hidden ${
-                darkMode ? "bg-white/12" : "bg-slate-200"
+              key={s.index}
+              className={`h-1.5 flex-1 rounded-full transition-colors ${
+                s.isDone
+                  ? "bg-emerald-500"
+                  : s.isActive
+                    ? darkMode
+                      ? "bg-[#F5C542]"
+                      : "bg-[#0B1B46]"
+                    : darkMode
+                      ? "bg-white/12"
+                      : "bg-slate-200"
               }`}
-            >
-              <div
-                className="h-full rounded-full bg-[#4A6CF7] transition-all duration-300"
-                style={{ width: `${seg.value * 100}%` }}
-              />
-            </div>
+            />
           ))}
         </div>
 
-        {/* Question Card */}
-        <div
-          key={idx}
-          className={`mt-6 flex-1 rounded-3xl p-5 sm:p-7 border animate-rise ${
-            darkMode
-              ? "bg-[#111930] border-white/10 shadow-xl"
-              : "bg-white border-slate-200/90 shadow-sm"
-          }`}
-        >
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5D7BFF]">
-            <SectionIcon className="w-4 h-4 shrink-0" />
-            <span>{tx(sec.n)}</span>
-          </div>
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* Desktop Static Section Rail */}
+          <aside className="hidden lg:block lg:col-span-3 space-y-4">
+            <div
+              className={`rounded-xl border p-4 ${
+                darkMode
+                  ? "bg-[#0B1530] border-white/10"
+                  : "bg-white border-slate-200"
+              }`}
+            >
+              <div
+                className={`text-[11px] font-bold uppercase tracking-wider mb-3 ${
+                  darkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Qaybaha
+              </div>
+              <ol className="space-y-1.5">
+                {sectionMeta.map((s) => {
+                  const Icon = s.Icon;
+                  return (
+                    <li
+                      key={s.index}
+                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs border transition-colors ${
+                        s.isActive
+                          ? darkMode
+                            ? "bg-[#F5C542]/12 border-[#F5C542]/35 text-[#F5C542] font-bold"
+                            : "bg-[#0B1B46]/[0.06] border-[#0B1B46]/20 text-[#0B1B46] font-bold"
+                          : s.isDone
+                            ? darkMode
+                              ? "border-transparent text-emerald-400 font-semibold"
+                              : "border-transparent text-emerald-700 font-semibold"
+                            : darkMode
+                              ? "border-transparent text-slate-400"
+                              : "border-transparent text-slate-500"
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+                          s.isDone
+                            ? darkMode
+                              ? "bg-emerald-500/18 text-emerald-400"
+                              : "bg-emerald-100 text-emerald-700"
+                            : s.isActive
+                              ? darkMode
+                                ? "bg-[#F5C542] text-[#071029]"
+                                : "bg-[#0B1B46] text-[#F5C542]"
+                              : darkMode
+                                ? "bg-white/8 text-slate-400"
+                                : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {s.isDone ? (
+                          <Check className="w-3 h-3" />
+                        ) : (
+                          <Icon className="w-3 h-3" />
+                        )}
+                      </span>
+                      <span className="truncate">{s.name}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
 
-          <p className="mt-1.5 text-xs opacity-65">{tx(sec.h)}</p>
+            <div
+              className={`rounded-xl border p-4 space-y-2.5 text-xs ${
+                darkMode
+                  ? "bg-[#0B1530] border-white/10 text-slate-400"
+                  : "bg-white border-slate-200 text-slate-600"
+              }`}
+            >
+              <div className="flex items-start gap-2 leading-relaxed">
+                <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#D9A126] dark:text-[#F5C542]" />
+                <span>{statusText}</span>
+              </div>
+              <div
+                className={`pt-2.5 border-t text-[11px] flex items-center justify-between ${
+                  darkMode ? "border-white/8 text-slate-500" : "border-slate-100 text-slate-500"
+                }`}
+              >
+                <span>Dooro</span>
+                <span className="font-mono font-semibold">1-5 / A-E</span>
+              </div>
+            </div>
+          </aside>
 
-          <h2 className="mt-3 font-head font-extrabold text-[22px] sm:text-[25px] leading-snug">
-            {tx(it.t)}
-          </h2>
-
-          <div className="mt-6 space-y-2.5">
-            {opts.map((optText, j) => {
-              const selected = sel[idx] === j;
-              const letter = it.type === "l" ? String(j + 1) : "ABCDE"[j];
-              return (
-                <button
-                  key={j}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => handleAnswer(j)}
-                  className={`w-full text-start p-4 rounded-2xl flex items-center gap-3.5 border transition-all duration-150 cursor-pointer hover:-translate-y-px active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7BFF] ${
-                    selected
-                      ? darkMode
-                        ? "bg-[#1D306E] border-[#6E8BFF] shadow-[0_4px_16px_rgba(93,123,255,0.25)]"
-                        : "bg-[#E2EAFF] border-[#3B5BDB] shadow-xs"
-                      : darkMode
-                        ? "bg-[#16203C] border-white/10 hover:border-white/25 hover:bg-[#1A2647]"
-                        : "bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-slate-100/70"
+          {/* Right Main Static Question Sheet */}
+          <section
+            className={`lg:col-span-9 rounded-2xl border overflow-hidden ${
+              darkMode
+                ? "bg-[#0B1530] border-white/10"
+                : "bg-white border-slate-200"
+            }`}
+          >
+            {/* Question Header */}
+            <div
+              className={`px-5 sm:px-8 pt-6 pb-5 border-b ${
+                darkMode ? "border-white/8" : "border-slate-100"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div
+                  className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
+                    darkMode ? "text-[#F5C542]" : "text-[#9A6E00]"
                   }`}
                 >
-                  <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 transition-all duration-150 ${
+                  <SectionIcon className="w-4 h-4 shrink-0" />
+                  <span>{tx(sec.n)}</span>
+                </div>
+                <span
+                  className={`text-xs font-mono font-semibold tabular-nums ${
+                    darkMode ? "text-slate-400" : "text-slate-500"
+                  }`}
+                >
+                  {String(secIdx + 1).padStart(2, "0")} / {String(sections.length).padStart(2, "0")}
+                </span>
+              </div>
+
+              <h1 className="mt-3 font-head font-bold text-[20px] sm:text-[24px] leading-[1.35] tracking-tight">
+                {tx(it.t)}
+              </h1>
+
+              <p
+                className={`mt-2 text-xs sm:text-[13px] leading-relaxed ${
+                  darkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                {tx(sec.h)}
+              </p>
+            </div>
+
+            {/* Static Clean Answer Rows */}
+            <div className="p-4 sm:p-6 space-y-2">
+              {opts.map((optText, j) => {
+                const selected = sel[idx] === j;
+                const letter = it.type === "l" ? String(j + 1) : "ABCDE"[j];
+                return (
+                  <button
+                    key={`${idx}-${j}`}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleAnswer(j)}
+                    className={`w-full text-start px-4 py-3.5 rounded-xl flex items-center gap-3.5 border cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] disabled:cursor-default ${
                       selected
-                        ? "bg-[#3B5BDB] text-white ring-2 ring-[#3B5BDB]/30"
+                        ? darkMode
+                          ? "bg-[#152957] border-[#F5C542] text-white"
+                          : "bg-[#FFF7DC] border-[#C9961A] text-[#0B1739]"
                         : darkMode
-                          ? "bg-white/10 text-white/90"
-                          : "bg-white border border-slate-200 text-slate-700"
+                          ? "bg-white/[0.025] border-white/10 text-slate-100 hover:bg-white/[0.06] hover:border-white/22"
+                          : "bg-slate-50/70 border-slate-200 text-slate-800 hover:bg-slate-100 hover:border-slate-300"
                     }`}
                   >
-                    {selected ? <Check className="w-4 h-4" /> : letter}
-                  </span>
-                  <span className="text-[15.5px] leading-snug font-medium">{optText}</span>
-                </button>
-              );
-            })}
-          </div>
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
+                        selected
+                          ? darkMode
+                            ? "bg-[#F5C542] text-[#071029]"
+                            : "bg-[#0B1B46] text-[#F5C542]"
+                          : darkMode
+                            ? "bg-white/10 text-slate-200"
+                            : "bg-white border border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {selected ? <Check className="w-3.5 h-3.5" /> : letter}
+                    </span>
+                    <span className="flex-1 text-[14.5px] sm:text-[15.5px] leading-snug font-medium">
+                      {optText}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="mt-6 pt-4 border-t border-current/10 flex items-center justify-between gap-3">
-            {pos > 0 ? (
+            {/* Fixed-Height Static Navigation Footer */}
+            <div
+              className={`px-5 sm:px-8 py-4 border-t flex items-center justify-between gap-3 ${
+                darkMode
+                  ? "border-white/8 bg-white/[0.015]"
+                  : "border-slate-100 bg-slate-50/60"
+              }`}
+            >
               <button
                 type="button"
+                disabled={pos === 0 || busy}
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold opacity-75 hover:opacity-100 hover:bg-current/5 cursor-pointer transition-colors"
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-default ${
+                  darkMode
+                    ? "text-slate-300 hover:bg-white/8"
+                    : "text-slate-700 hover:bg-slate-200/70"
+                }`}
               >
                 {rtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
                 <span>{tr("Su’aashii hore")}</span>
               </button>
-            ) : (
-              <span />
-            )}
 
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => handleAnswer(-1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#5D7BFF] dark:text-[#8CA8FF] hover:bg-[#5D7BFF]/10 border border-current/10 cursor-pointer transition-all duration-150 active:scale-[0.98]"
-            >
-              <SkipForward className="w-4 h-4" />
-              <span>{tr("Ma hubo, ka bood")}</span>
-            </button>
-          </div>
+              <span
+                className={`hidden sm:inline text-xs font-medium tabular-nums ${
+                  darkMode ? "text-slate-500" : "text-slate-400"
+                }`}
+              >
+                {pos + 1} / {total}
+              </span>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => handleAnswer(-1)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border cursor-pointer transition-colors disabled:opacity-50 ${
+                  darkMode
+                    ? "text-[#F5C542] border-[#F5C542]/28 hover:bg-[#F5C542]/10"
+                    : "text-[#0B1B46] border-[#0B1B46]/20 hover:bg-[#0B1B46]/6"
+                }`}
+              >
+                <SkipForward className="w-4 h-4" />
+                <span>{tr("Ma hubo, ka bood")}</span>
+              </button>
+            </div>
+          </section>
         </div>
       </main>
     </div>

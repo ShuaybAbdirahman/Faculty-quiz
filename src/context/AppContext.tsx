@@ -4,7 +4,6 @@ import { detectInitialLang, tr as trFn, trf as trfFn, tx as txFn, txl as txlFn }
 import { fetchProStatus } from "../lib/api";
 import { backendEnabled } from "../lib/config";
 import {
-  canUseLanguage,
   clearStoredEntitlement,
   getActiveProLevel,
   getOrCreateSecureDeviceId,
@@ -16,7 +15,6 @@ import {
   hasSchoolSubjectAccess,
   hasUniversityStageAccess,
   readStoredEntitlement,
-  resolveAllowedLang,
   rotateDeviceId,
   syncServerEntitlement,
   writeStoredEntitlement,
@@ -121,10 +119,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [entitlement, deviceId]
   );
 
-  const [langState, setLangState] = useState<Lang>(() =>
-    resolveAllowedLang(detectInitialLang(), proLanguagesActive)
-  );
-  const lang: Lang = resolveAllowedLang(langState, proLanguagesActive);
+  const [langState, setLangState] = useState<Lang>(() => detectInitialLang());
+  const lang: Lang = langState;
 
   const [darkMode, setDarkModeState] = useState<boolean>(() => {
     const saved = localStorage.getItem("dark");
@@ -164,18 +160,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.style.fontSize = `${Math.round(16 * textScale)}px`;
   }, [textScale]);
 
-  const setLang = useCallback(
-    (l: Lang): boolean => {
-      if (!canUseLanguage(l, proLanguagesActive)) {
-        setToast(trFn(lang, "Af-Soomaaligu waa bilaash. Fur Unlock+ (Rukun Asbuucle, Bille ama Sanadle) si aad u hesho Ingiriisi iyo Carabi."));
-        return false;
-      }
-      setLangState(l);
-      localStorage.setItem("lang", l);
-      return true;
-    },
-    [proLanguagesActive, lang]
-  );
+  const setLang = useCallback((l: Lang): boolean => {
+    setLangState(l);
+    localStorage.setItem("lang", l);
+    return true;
+  }, []);
 
   const setDarkMode = useCallback((v: boolean) => {
     setDarkModeState(v);

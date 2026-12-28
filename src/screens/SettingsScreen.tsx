@@ -3,17 +3,14 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  Copy,
   Globe,
   Info,
   Lock,
-  LogOut,
   MessageSquareText,
   Moon,
   Palette,
-  RefreshCw,
+  QrCode,
   RotateCcw,
-  ShieldCheck,
   Sun,
   Trash2,
   User,
@@ -22,24 +19,21 @@ import {
 import type { Lang } from "../data/quizData";
 import { cleanName, isValidName, useApp } from "../context/AppContext";
 import { langNames } from "../lib/i18n";
-import { formatShortDeviceId } from "../lib/proSecurity";
-import { clearRevisionItems } from "../lib/revision";
-import { PREDICT_RANKING_STORAGE_KEY } from "../lib/predictRanking";
+import { clearLastQuizSummary } from "../lib/lastQuizResult";
+import { PromoPosterModal } from "../components/PromoPosterModal";
 
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 
 export function SettingsScreen({
   onBack,
   onOpenFounderIntro,
   onOpenReviews,
   onLangChanged,
-  onOpenPaywall,
 }: {
   onBack: () => void;
   onOpenFounderIntro: () => void;
   onOpenReviews: () => void;
   onLangChanged: () => void;
-  onOpenPaywall: () => void;
 }) {
   const {
     lang,
@@ -53,31 +47,15 @@ export function SettingsScreen({
     setTextScale,
     userName,
     setUserName,
-    proAnyActive,
-    proSchoolActive,
-    proJusActive,
-    proUniversityActive,
-    proLanguagesActive,
-    proExpiresAt,
-    deviceId,
-    refreshPro,
-    resetDeviceSession,
     resetAllPrefs,
     tr,
     showToast,
   } = useApp();
 
-  const unlockedStageLabels = [
-    proSchoolActive ? "School" : null,
-    proJusActive ? "Diyaarinta Jaamacadda" : null,
-    proUniversityActive ? "University" : null,
-    proLanguagesActive ? "Luqadaha" : null,
-  ].filter(Boolean) as string[];
-
   const [nameInput, setNameInput] = useState(userName);
   const [nameError, setNameError] = useState<string | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [checkingPro, setCheckingPro] = useState(false);
+  const [promoOpen, setPromoOpen] = useState(false);
   const [confirmClearStudy, setConfirmClearStudy] = useState(false);
 
   const handleClearStudyData = () => {
@@ -85,14 +63,11 @@ export function SettingsScreen({
       setConfirmClearStudy(true);
       return;
     }
-    localStorage.removeItem(PREDICT_RANKING_STORAGE_KEY);
-    clearRevisionItems(localStorage);
+    clearLastQuizSummary();
     setConfirmClearStudy(false);
     setPrivacyOpen(false);
     showToast(tr("Xogtaada waxbarasho waa la tirtiray."));
   };
-
-  const shortDev = formatShortDeviceId(deviceId);
 
   const handleSaveName = () => {
     const cleaned = cleanName(nameInput);
@@ -118,23 +93,6 @@ export function SettingsScreen({
     setNameError(null);
   };
 
-  const handleVerifyPro = async () => {
-    setCheckingPro(true);
-    try {
-      const ok = await refreshPro();
-      showToast(ok ? tr("Unlock+ waa la furay!") : tr("Weli lama xaqiijin. Fadlan sug ama la xiriir maamulaha."));
-    } finally {
-      setCheckingPro(false);
-    }
-  };
-
-  const handleSwitchStudent = () => {
-    resetDeviceSession();
-    setNameInput("");
-    setNameError(null);
-    showToast(tr("Qalabka waa la nadiifiyay, arday cusub ayaa hadda isticmaali kara."));
-  };
-
   const Section = ({
     icon,
     title,
@@ -147,12 +105,12 @@ export function SettingsScreen({
     <section
       className={`mt-4 rounded-2xl p-5 border ${
         darkMode
-          ? "bg-[#121A30] border-white/10"
-          : "bg-white border-slate-200 shadow-xs"
+          ? "bg-[#0B1530] border-white/10"
+          : "bg-white border-slate-200"
       }`}
     >
       <div className="flex items-center gap-2.5 mb-3.5">
-        <span className="text-[#5D7BFF]">{icon}</span>
+        <span className="text-[#B78300] dark:text-[#F5C542]">{icon}</span>
         <h2 className="font-head font-bold text-[16px]">{tr(title)}</h2>
       </div>
       {children}
@@ -182,13 +140,17 @@ export function SettingsScreen({
   );
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div
+      className={`min-h-screen flex flex-col ${
+        darkMode ? "bg-[#050C1F]" : "bg-[#F4F7FC]"
+      }`}
+    >
       <header
         className={`border-b ${
-          darkMode ? "border-white/10 bg-[#0B1226]/90" : "border-slate-200 bg-white/90"
+          darkMode ? "border-white/10 bg-[#071029]" : "border-slate-200 bg-white"
         } sticky top-0 z-20`}
       >
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-2">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2">
           <button
             type="button"
             onClick={onBack}
@@ -197,128 +159,50 @@ export function SettingsScreen({
           >
             {rtl ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
           </button>
-          <h1 className="font-head font-bold text-[19px]">{tr("Dejinta")}</h1>
+          <h1 className="font-head font-bold text-[18px]">{tr("Dejinta")}</h1>
         </div>
       </header>
 
-      <main className="max-w-2xl w-full mx-auto px-4 pb-12">
-        {/* Pro & Device Security Card */}
-        <Section icon={<ShieldCheck className="w-5 h-5" />} title="Unlock+ iyo Amniga Qalabka">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <div className="text-sm font-bold flex items-center gap-2">
-                <span>{tr("Xaaladda Unlock+:")}</span>
-                <span className={proAnyActive ? "text-emerald-400" : "opacity-75"}>
-                  {tr(proAnyActive ? "Waa furan yahay" : "Waa xiran yahay")}
-                </span>
-              </div>
-              {unlockedStageLabels.length > 0 && (
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {unlockedStageLabels.map((lbl) => (
-                    <span
-                      key={lbl}
-                      className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-emerald-400"
-                    >
-                      {lbl}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <div className="mt-1 text-xs font-mono opacity-70">Device ID: {shortDev}</div>
-              {proExpiresAt > Date.now() && (
-                <div className="mt-1 text-xs text-emerald-400 font-semibold tabular-nums">
-                  {tr("Dhammaadka:")}{" "}
-                  {new Date(proExpiresAt).toLocaleDateString()} (
-                  {Math.max(1, Math.ceil((proExpiresAt - Date.now()) / (86400 * 1000)))}{" "}
-                  {tr("maalmood")})
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(shortDev);
-                    showToast(tr("Waa la koobiyeeyay"));
-                  } catch {
-                    // ignore
-                  }
-                }}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-current/15 hover:bg-current/5 inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>{tr("Koobi Aqoonsiga")}</span>
-              </button>
-              <button
-                type="button"
-                disabled={checkingPro}
-                onClick={handleVerifyPro}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#3B5BDB] text-white hover:bg-[#324EC2] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${checkingPro ? "animate-spin" : ""}`} />
-                <span>{tr("Hubi")}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-3 pt-3 border-t border-current/10 flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-xs opacity-70 max-w-sm leading-relaxed">
-              {tr(
-                "Haddii arday kale uu qalabkan isticmaalayo, riix badhanka si Unlock+ loo xiro oo aqoonsi cusub loo sameeyo."
-              )}
-            </p>
-            <button
-              type="button"
-              onClick={handleSwitchStudent}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-400/40 text-rose-400 hover:bg-rose-500/10 inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>{tr("Beddel ardayga")}</span>
-            </button>
-          </div>
-        </Section>
-        {/* Language */}
+      <main className="max-w-2xl w-full mx-auto px-4 pb-28">
+        {/* Language (100% Free) */}
         <Section icon={<Globe className="w-5 h-5" />} title="Luqadda">
-          <div className="grid grid-cols-3 rounded-full p-1 border border-current/15 overflow-hidden gap-1">
+          <div className="grid grid-cols-3 rounded-xl p-1 border border-current/12 gap-1">
             {(Object.keys(langNames) as Lang[]).map((code) => {
               const active = code === lang;
-              const locked = code !== "so" && !proLanguagesActive;
               return (
                 <button
                   key={code}
                   type="button"
                   onClick={() => {
-                    const ok = setLang(code);
-                    if (ok) onLangChanged();
-                    else onOpenPaywall();
+                    setLang(code);
+                    onLangChanged();
                   }}
-                  className={`py-2 px-2 rounded-full text-sm font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1 ${
+                  className={`py-2 px-2 rounded-lg text-sm font-bold cursor-pointer transition-colors flex items-center justify-center gap-1 ${
                     active
-                      ? "bg-[#3B5BDB] text-white"
+                      ? darkMode
+                        ? "bg-[#F5C542] text-[#071029]"
+                        : "bg-[#0B1B46] text-[#F5C542]"
                       : "opacity-80 hover:opacity-100"
                   }`}
                 >
                   <span>{langNames[code]}</span>
-                  {locked && <Lock className="w-3 h-3 text-[#FFC93C]" />}
                 </button>
               );
             })}
           </div>
           <p className="mt-2 text-xs opacity-70">
-            {tr("Af-Soomaaligu waa bilaash. Ingiriisiga iyo Carabiga waa Unlock+ (Rukun).")}
+            Dhammaan luqadaha (Af-Soomaali, Ingiriisi, Carabi) waa 100% bilaash.
           </p>
         </Section>
 
         {/* Appearance */}
         <Section icon={<Palette className="w-5 h-5" />} title="Muuqaalka">
-          <div className="grid grid-cols-2 rounded-full p-1 border border-current/15 overflow-hidden">
+          <div className="grid grid-cols-2 rounded-xl p-1 border border-current/12 gap-1">
             <button
               type="button"
               onClick={() => setDarkMode(false)}
-              className={`py-2 px-3 rounded-full text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                !darkMode ? "bg-[#3B5BDB] text-white" : "opacity-80"
+              className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                !darkMode ? "bg-[#0B1B46] text-[#F5C542]" : "opacity-80"
               }`}
             >
               <Sun className="w-4 h-4" />
@@ -327,8 +211,8 @@ export function SettingsScreen({
             <button
               type="button"
               onClick={() => setDarkMode(true)}
-              className={`py-2 px-3 rounded-full text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                darkMode ? "bg-[#3B5BDB] text-white" : "opacity-80"
+              className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                darkMode ? "bg-[#F5C542] text-[#071029]" : "opacity-80"
               }`}
             >
               <Moon className="w-4 h-4" />
@@ -342,7 +226,7 @@ export function SettingsScreen({
               type="checkbox"
               checked={animationsOn}
               onChange={(e) => setAnimationsOn(e.target.checked)}
-              className="w-5 h-5 accent-[#3B5BDB] cursor-pointer"
+              className="w-5 h-5 accent-[#D9A126] dark:accent-[#F5C542] cursor-pointer"
             />
           </label>
 
@@ -360,7 +244,7 @@ export function SettingsScreen({
                 step={0.1}
                 value={textScale}
                 onChange={(e) => setTextScale(Number(e.target.value))}
-                className="flex-1 accent-[#3B5BDB] cursor-pointer"
+                className="flex-1 accent-[#D9A126] dark:accent-[#F5C542] cursor-pointer"
               />
               <span className="text-2xl font-semibold">A</span>
             </div>
@@ -381,9 +265,9 @@ export function SettingsScreen({
               if (e.key === "Enter") handleSaveName();
             }}
             placeholder={tr("Magacaaga (ikhtiyaari)")}
-            className={`w-full rounded-[14px] px-3.5 py-3 text-sm border outline-none focus:border-[#5D7BFF] ${
+            className={`w-full rounded-xl px-3.5 py-3 text-sm border outline-none focus:border-[#F5C542] ${
               darkMode
-                ? "bg-[#0E1424] border-white/15 text-white placeholder:text-white/40"
+                ? "bg-[#071029] border-white/15 text-white placeholder:text-white/40"
                 : "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400"
             }`}
           />
@@ -392,14 +276,18 @@ export function SettingsScreen({
             <button
               type="button"
               onClick={handleSaveName}
-              className="flex-1 py-2.5 rounded-full bg-[#3B5BDB] hover:bg-[#324EC2] text-white font-semibold text-sm cursor-pointer"
+              className={`flex-1 py-2.5 rounded-xl font-extrabold text-sm cursor-pointer transition-colors ${
+                darkMode
+                  ? "bg-[#F5C542] hover:bg-[#FFD86B] text-[#071029]"
+                  : "bg-[#0B1B46] hover:bg-[#142862] text-[#F5C542]"
+              }`}
             >
               {tr("Keydi")}
             </button>
             <button
               type="button"
               onClick={handleClearName}
-              className={`px-4 py-2.5 rounded-full border font-semibold text-sm cursor-pointer ${
+              className={`px-4 py-2.5 rounded-xl border font-semibold text-sm cursor-pointer ${
                 darkMode
                   ? "border-white/20 text-white/90 hover:bg-white/10"
                   : "border-slate-300 text-slate-700 hover:bg-slate-100"
@@ -422,6 +310,11 @@ export function SettingsScreen({
               icon={<MessageSquareText className="w-5 h-5" />}
               label="Fikirrada ardayda"
               onClick={onOpenReviews}
+            />
+            <Tile
+              icon={<QrCode className="w-5 h-5" />}
+              label="Sawirka Xayeysiinta & QR"
+              onClick={() => setPromoOpen(true)}
             />
             <Tile
               icon={<Lock className="w-5 h-5" />}
@@ -468,7 +361,7 @@ export function SettingsScreen({
             </p>
             <p className="mt-4 text-sm leading-relaxed opacity-85">
               {tr(
-                "Natiijooyinka imtixaankaaga iyo liiska dib-u-eegista waxay ku xusuusan yihiin qalabkaaga oo keliya. Markaad tirtirto, horumarkaaga iyo dib-u-eegistaada waxaa laga tirtiraa qalabkan - natiijooyinka server-ka (ranking-ga) way sii jiraan."
+                "Natiijadaada ugu dambeysay ee imtixaanka kulliyadda waxay ku keydsan tahay qalabkaaga oo keliya (magac iyo jawaabo lama keydiyo). Markaad tirtirto, natiijadaas waxaa si buuxda looga tirtiraa qalabkan."
               )}
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -492,7 +385,7 @@ export function SettingsScreen({
                   setPrivacyOpen(false);
                   setConfirmClearStudy(false);
                 }}
-                className="px-4 py-2 rounded-xl font-bold text-sm text-[#5D7BFF] hover:bg-[#5D7BFF]/10 cursor-pointer"
+                className="px-4 py-2 rounded-xl font-bold text-sm text-[#B78300] dark:text-[#F5C542] hover:bg-[#F5C542]/12 cursor-pointer"
               >
                 {tr("Xidh")}
               </button>
@@ -500,6 +393,9 @@ export function SettingsScreen({
           </div>
         </div>
       )}
+
+      {/* Promo Poster & QR Modal */}
+      {promoOpen && <PromoPosterModal onClose={() => setPromoOpen(false)} />}
     </div>
   );
 }

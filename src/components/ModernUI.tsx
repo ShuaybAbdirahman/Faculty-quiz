@@ -101,10 +101,10 @@ export function ShinyButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="w-full h-[56px] rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer transition-colors disabled:opacity-60 border border-white/20 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.99] shadow-md"
+      className="w-full h-[56px] rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer transition-all disabled:opacity-60 border border-[#FFE58F]/50 bg-gradient-to-r from-[#F5C542] via-[#FFD86B] to-[#F59E0B] hover:brightness-105 active:scale-[0.985] shadow-[0_10px_28px_rgba(245,197,66,0.28)]"
     >
-      <span className="flex items-center justify-center gap-2 text-white font-head font-extrabold text-[17px]">
-        {icon ?? <Play className="w-4 h-4 fill-white text-white" />}
+      <span className="flex items-center justify-center gap-2 text-[#071029] font-head font-extrabold text-[17px]">
+        {icon ?? <Play className="w-4 h-4 fill-[#071029] text-[#071029]" />}
         <span>{tr(label)}</span>
         {showArrow && (rtl ? <ArrowLeft className="w-5 h-5" /> : <ArrowRight className="w-5 h-5" />)}
       </span>

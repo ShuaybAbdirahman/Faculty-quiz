@@ -1,472 +1,655 @@
 import React, { useMemo, useState } from "react";
 import {
+  ArrowLeftRight,
   ArrowRight,
-  BarChart3,
-  BookOpen,
-  Calendar,
-  FileText,
-  Flame,
+  Briefcase,
+  Compass,
+  GitBranch,
+  Globe,
   GraduationCap,
-  Image as ImageIcon,
-  LockOpen,
   MessageSquareText,
   Moon,
-  RefreshCw,
+  Play,
+  RotateCcw,
   Settings,
-  ShieldCheck,
   Sun,
-  Target,
+  X,
 } from "lucide-react";
+import { faculties, type Faculty, type Lang } from "../data/quizData";
 import { useApp } from "../context/AppContext";
-import { Footer, HiraalBrandIcon, SomaliStarIcon } from "../components/ModernUI";
-import { HeroSpotlightTicker } from "../components/HeroSpotlightTicker";
-import { PromoPosterModal } from "../components/PromoPosterModal";
-import { getDueRevisionItems, readRevisionItems } from "../lib/revision";
-import { readLocalPredictRankings } from "../lib/predictRanking";
-import type { HubTab } from "./ProHubScreen";
-import type { BridgingSectionTab } from "./BridgingPrepScreen";
+import { argbToHex, darkenHex, langNames, plainFacultyName } from "../lib/i18n";
+import { readLastQuizSummary } from "../lib/lastQuizResult";
+import { FacultyIcon, ProgressRing } from "../components/ModernUI";
 
-function daysUntil(year: number, monthIndex: number, day: number): number {
-  const now = new Date();
-  const target = new Date(year, monthIndex, day);
-  const diffMs = target.getTime() - now.getTime();
-  return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
-}
+const PREVIEW_IDS = ["cs", "med", "eng", "law", "econ", "edu"];
 
 export function HomeScreen({
-  onEnterSchool,
-  onEnterBridging,
-  onEnterFacultyGuide,
-  onOpenProHub,
+  onStartQuiz,
+  onExploreFaculties,
+  onOpenCompare,
   onOpenSettings,
   onOpenReviews,
-  onOpenDashboard,
-  onOpenRevision,
 }: {
-  onEnterSchool: (subjectId?: string) => void;
-  onEnterBridging: (section?: BridgingSectionTab) => void;
-  onEnterFacultyGuide: () => void;
-  onOpenProHub: (tab?: HubTab, facultyId?: string) => void;
+  onStartQuiz: () => void;
+  onExploreFaculties: () => void;
+  onOpenCompare: (facultyId?: string) => void;
   onOpenSettings: () => void;
   onOpenReviews: () => void;
-  onOpenDashboard: () => void;
-  onOpenRevision: () => void;
 }) {
-  const { darkMode, setDarkMode, tr, trf, proAnyActive } = useApp();
-  const [promoOpen, setPromoOpen] = useState(false);
+  const {
+    lang,
+    setLang,
+    darkMode,
+    setDarkMode,
+    tr,
+    tx,
+    txl,
+  } = useApp();
 
-  const juneDays = useMemo(() => daysUntil(2027, 5, 1), []);
-  const octDays = useMemo(() => daysUntil(2027, 9, 1), []);
-  const revisionDueCount = useMemo(
-    () => getDueRevisionItems(readRevisionItems(localStorage)).length,
-    []
-  );
-  const hasLocalResults = useMemo(
-    () =>
-      readLocalPredictRankings(localStorage, "school").length > 0 ||
-      readLocalPredictRankings(localStorage, "jus").length > 0,
-    []
-  );
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [peekFaculty, setPeekFaculty] = useState<Faculty | null>(null);
+
+  const savedSummary = useMemo(() => readLastQuizSummary(), []);
+
+  const previewFaculties = useMemo(() => {
+    const list = PREVIEW_IDS.map((id) => faculties.find((f) => f.id === id)).filter(
+      (f): f is Faculty => Boolean(f)
+    );
+    return list.length === 6 ? list : faculties.slice(0, 6);
+  }, []);
+
+  const savedResult = useMemo(() => {
+    if (!savedSummary || savedSummary.matches.length === 0) return null;
+    const items = savedSummary.matches
+      .slice(0, 3)
+      .map((m) => {
+        const fac = faculties.find((f) => f.id === m.id);
+        return fac ? { fac, percent: m.percent } : null;
+      })
+      .filter((x): x is { fac: Faculty; percent: number } => Boolean(x));
+    return items.length > 0 ? { topPercent: items[0].percent, items } : null;
+  }, [savedSummary]);
+
+  const handleSelectLang = (code: Lang) => {
+    setLangMenuOpen(false);
+    setLang(code);
+  };
 
   return (
-    <div className="min-h-screen flex flex-col pb-24 sm:pb-28">
-      {/* Compact Somalia Flag Blue Top Hero */}
-      <section
-        className="relative overflow-hidden text-white border-b border-white/15"
-        style={{
-          background: "linear-gradient(135deg, #0A2E66 0%, #175BB8 52%, #2B7AE4 100%)",
-        }}
+    <div
+      className={`min-h-screen flex flex-col pb-24 sm:pb-28 ${
+        darkMode ? "text-white" : "text-[#0B1739]"
+      }`}
+      style={
+        darkMode
+          ? {
+              background:
+                "radial-gradient(ellipse 80% 55% at 50% 0%, #162B6E 0%, #0A1536 48%, #050C1F 100%)",
+            }
+          : {
+              background:
+                "linear-gradient(180deg, #EEF3FC 0%, #F6F8FD 65%, #FFFFFF 100%)",
+            }
+      }
+    >
+      {/* Clean 3-Zone Top Bar */}
+      <header
+        className={`border-b ${
+          darkMode ? "border-white/10" : "border-slate-200/90"
+        }`}
       >
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 pt-3.5 sm:pt-4 pb-6 sm:pb-7">
-          {/* Clean Single-Row Header */}
-          <header className="flex items-center justify-between gap-4 pb-3 border-b border-white/15">
-            <div className="flex items-center gap-2.5 shrink-0">
-              <HiraalBrandIcon size={38} />
-              <span className="font-head font-extrabold text-[19px] sm:text-[21px] tracking-tight text-white whitespace-nowrap shrink-0">
-                HIRAAL
-              </span>
-            </div>
-
-            <nav className="flex items-center gap-1.5 shrink-0" aria-label="Main Controls">
-              {proAnyActive && (
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-300/45 text-[11px] font-bold text-white whitespace-nowrap shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Unlock+</span>
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setPromoOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-white/14 hover:bg-white/24 border border-white/25 text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0"
-                title={tr("Sawirka Xayeysiinta")}
-                aria-label={tr("Sawirka Xayeysiinta")}
-              >
-                <ImageIcon className="w-4 h-4 text-[#FFE484]" />
-                <span className="hidden sm:inline">{tr("Sawirka QR")}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDarkMode(!darkMode)}
-                aria-label={tr(darkMode ? "Iftiin" : "Mugdi")}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white cursor-pointer transition-colors shrink-0"
-              >
-                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label={tr("Dejinta")}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white cursor-pointer transition-colors shrink-0"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
-            </nav>
-          </header>
-
-          {/* Compact Spotlight Strip */}
-          <div className="-mt-1">
-            <HeroSpotlightTicker />
-          </div>
-
-          {/* Focused Hero + Prominent Logo + Live Countdowns */}
-          <div className="mt-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 animate-rise">
-            <div className="flex items-center gap-4 max-w-2xl">
-              <HiraalBrandIcon size={68} className="hidden sm:flex rounded-2xl shadow-xl" />
-              <div className="space-y-1">
-                <h1
-                  className="font-head font-extrabold text-[26px] sm:text-[34px] leading-[1.12] tracking-tight text-white"
-                  style={{ textWrap: "balance" }}
-                >
-                  HIRAAL: <span className="text-[#FFE484]">{tr("School, Diyaarinta Jaamacadda & University")}</span>
-                </h1>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => onEnterSchool()}
-                className="text-start rounded-2xl px-3.5 py-2.5 bg-cyan-500/22 hover:bg-cyan-500/32 border border-white/12 transition-colors duration-150 active:scale-[0.98] cursor-pointer"
-              >
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#BAE6FD]">
-                  <Calendar className="w-3.5 h-3.5 shrink-0" />
-                  <span>School · June 2027</span>
-                </div>
-                <div className="font-head font-extrabold text-sm sm:text-base text-white tabular-nums mt-0.5">
-                  {juneDays} {tr("Maalmood")}
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onEnterBridging("exams")}
-                className="text-start rounded-2xl px-3.5 py-2.5 bg-emerald-500/22 hover:bg-emerald-500/32 border border-white/12 transition-colors duration-150 active:scale-[0.98] cursor-pointer"
-              >
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#A7F3D0]">
-                  <Calendar className="w-3.5 h-3.5 shrink-0" />
-                  <span>Diyaarinta · Oct 2027</span>
-                </div>
-                <div className="font-head font-extrabold text-sm sm:text-base text-white tabular-nums mt-0.5">
-                  {octDays} {tr("Maalmood")}
-                </div>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Content: Clean Section Cards + Quick Action Strip */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
-        <section id="qeybaha-waaweyn" className="space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-head font-extrabold text-lg sm:text-xl tracking-tight">
-              {tr("Qeybaha Waaweyn")}
-            </h2>
-            <span className="text-xs font-medium opacity-70">
-              {tr("3 Qeybood")}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+            <GraduationCap
+              className={`w-6 h-6 shrink-0 ${
+                darkMode ? "text-[#F5C542]" : "text-[#162B6E]"
+              }`}
+            />
+            <span className="font-head font-extrabold text-[17px] sm:text-[18px] tracking-tight">
+              Hagaha Kulliyadda
             </span>
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-4">
-            {/* 1. SCHOOL: Vibrant Ocean Cyan-Blue */}
-            <article
-              className="animate-card-delay-1 lift relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-school"
-              style={{
-                background: "var(--track-school)",
-                borderColor: "var(--glass-border)",
-              }}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-10 h-10 rounded-xl bg-white/20 border border-white/35 flex items-center justify-center shrink-0">
-                      <BookOpen className="w-5 h-5" />
-                    </span>
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-white/95">
-                      School
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-cyan-100 tabular-nums whitespace-nowrap shrink-0">June 2027</span>
-                </div>
-
-                <div>
-                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white text-balance">
-                    {tr("Form 4 (12 Maado)")}
-                  </h3>
-                </div>
-
-                <div className="pt-2.5 border-t border-white/20 flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-white/90">
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>{tr("PDFs Free")}</span>
-                  </span>
-                  <span className="font-extrabold text-[#FFE484] tabular-nums">Rukun $0.25+ · Total -20%</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onEnterSchool()}
-                className="w-full min-h-[46px] rounded-2xl bg-white hover:bg-cyan-50 text-[#073B6F] font-head font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm whitespace-nowrap"
-              >
-                <span>{tr("Gal School")}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </article>
-
-            {/* 2. DIYAARINTA JAAMACADDA: Vibrant Emerald-Teal */}
-            <article
-              className="animate-card-delay-2 lift relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-jus"
-              style={{
-                background: "var(--track-jus)",
-                borderColor: "var(--glass-border)",
-              }}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-10 h-10 rounded-xl bg-white/20 border border-white/35 flex items-center justify-center shrink-0">
-                      <Target className="w-5 h-5" />
-                    </span>
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-white/95 whitespace-nowrap">
-                      Gelitaanka
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-100 tabular-nums whitespace-nowrap shrink-0">Oct 2027</span>
-                </div>
-
-                <div>
-                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white text-balance">
-                    {tr("Diyaarinta Jaamacadda")}
-                  </h3>
-                </div>
-
-                <div className="pt-2.5 border-t border-white/20 flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-white/90">
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>PDFs Free</span>
-                  </span>
-                  <span className="font-extrabold text-[#FFE484] tabular-nums">Rukun $0.25+ · Total -20%</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onEnterBridging("exams")}
-                className="w-full min-h-[46px] rounded-2xl bg-white hover:bg-emerald-50 text-[#064E3B] font-head font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm whitespace-nowrap"
-              >
-                <span>{tr("Gal Diyaarinta")}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </article>
-
-            {/* 3. UNIVERSITY: Royal Indigo-Violet */}
-            <article
-              className="animate-card-delay-3 lift relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-uni"
-              style={{
-                background: "var(--track-uni)",
-                borderColor: "var(--glass-border)",
-              }}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-10 h-10 rounded-xl bg-[#FFC93C]/22 border border-[#FFC93C]/50 text-[#FFE484] flex items-center justify-center shrink-0">
-                      <GraduationCap className="w-5 h-5" />
-                    </span>
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-100">
-                      Jaamacad
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-[#FFE484] tabular-nums whitespace-nowrap shrink-0">14 Kulliyad</span>
-                </div>
-
-                <div>
-                  <h3 className="font-head font-extrabold text-xl sm:text-2xl leading-snug text-white text-balance">
-                    {tr("Hagaha Kulliyadda")}
-                  </h3>
-                </div>
-
-                <div className="pt-2.5 border-t border-white/20 flex items-center justify-between text-xs">
-                  <span className="text-emerald-200 font-bold">RIASEC Free</span>
-                  <span className="font-extrabold text-[#FFE484] tabular-nums">Rukun $0.25+ · Total -20%</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={onEnterFacultyGuide}
-                className="w-full min-h-[46px] rounded-2xl bg-[#FFC93C] hover:bg-[#FFD55A] text-[#0A1936] font-head font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm whitespace-nowrap"
-              >
-                <span>{tr("Gal Jaamacad")}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </article>
-          </div>
-        </section>
-
-        {/* Progress & Revision strip (real local data only) */}
-        <section className="grid md:grid-cols-2 gap-4">
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            className={`lift rounded-3xl p-5 sm:p-6 text-start border flex flex-col justify-between gap-4 cursor-pointer ${
-              darkMode
-                ? "bg-[#091E3E] border-[#4189DD]/30 text-white"
-                : "bg-white border-slate-200 text-slate-900 shadow-xs"
-            }`}
+          <nav
+            aria-label="Qaybaha"
+            className="hidden md:flex items-center gap-7 text-sm font-medium"
           >
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-[#165FB8] dark:text-[#7CB7FF]">
-                <BarChart3 className="w-4 h-4 shrink-0" />
-                <span>{tr("Horumarkayga")}</span>
-              </div>
-              <h3 className="font-head font-extrabold text-lg sm:text-xl leading-snug">
-                {hasLocalResults
-                  ? tr("Eeg celceliskaaga, xiriirka iyo mawduucyada daciifka ah")
-                  : tr("Bilow tijaabada bilaashka ah si aad u hesho falanqayn shaqsiyeysan")}
-              </h3>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#165FB8] dark:text-[#7CB7FF]">
-              <span>{tr("Fur Horumarka")}</span>
-              <ArrowRight className="w-4 h-4" />
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenRevision}
-            className="lift rounded-3xl p-5 sm:p-6 text-start text-white flex flex-col justify-between gap-4 cursor-pointer border glow-gold"
-            style={{
-              background: "linear-gradient(140deg, #92400E 0%, #B45309 55%, #D97706 100%)",
-            }}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-100">
-                  <RefreshCw className="w-4 h-4 text-[#FFE484]" />
-                  <span>{tr("Dib-u-eegista Caqliga leh")}</span>
-                </span>
-                {revisionDueCount > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFC93C] text-[#0A1936] text-[11px] font-black tabular-nums">
-                    <Flame className="w-3.5 h-3.5" />
-                    {trf("{n} maanta", { n: revisionDueCount })}
-                  </span>
-                )}
-              </div>
-              <h3 className="font-head font-extrabold text-lg sm:text-xl leading-snug">
-                {tr("Su'aalaha khaladaa si joogto ah u dib u eeg")}
-              </h3>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FFE484]">
-              <span>{tr("Fur Dib-u-eegista")}</span>
-              <ArrowRight className="w-4 h-4" />
-            </span>
-          </button>
-        </section>
-
-        {/* Clean 2-Column Utility Row */}
-        <section className="grid md:grid-cols-2 gap-4">
-          {/* Unlock+ Hub Highlight Card: Warm Amber-Orange */}
-          <div
-            className="rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between gap-4 border glow-gold"
-            style={{
-              background: "var(--track-gold)",
-              borderColor: "var(--glass-border)",
-            }}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-100">
-                  <LockOpen className="w-4 h-4 text-[#FFE484]" />
-                  <span>Unlock+ Hub</span>
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-[#FFC93C] text-[#0A1936] text-[11px] font-black tabular-nums whitespace-nowrap">Asbuucle · Bille · Sanadle</span>
-              </div>
-              <h3 className="font-head font-extrabold text-lg sm:text-xl leading-snug">
-                {tr("Khariidadaha, Jaamacadaha & Suuqa Shaqada")}
-              </h3>
-            </div>
             <button
               type="button"
-              onClick={() => onOpenProHub("roadmaps")}
-              className="w-full sm:w-auto self-start min-h-[44px] px-5 rounded-xl bg-white hover:bg-amber-50 text-[#7C2D12] font-head font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
+              onClick={onExploreFaculties}
+              className={`cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                darkMode
+                  ? "text-white/75 hover:text-[#F5C542]"
+                  : "text-slate-600 hover:text-[#0B1739]"
+              }`}
             >
-              <span>{tr("Fur Unlock+ Hub")}</span>
-              <ArrowRight className="w-4 h-4" />
+              14 Kulliyadood
             </button>
-          </div>
+            <button
+              type="button"
+              onClick={() => onOpenCompare()}
+              className={`cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                darkMode
+                  ? "text-white/75 hover:text-[#F5C542]"
+                  : "text-slate-600 hover:text-[#0B1739]"
+              }`}
+            >
+              Isbarbardhig
+            </button>
+            <button
+              type="button"
+              onClick={onOpenReviews}
+              className={`cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                darkMode
+                  ? "text-white/75 hover:text-[#F5C542]"
+                  : "text-slate-600 hover:text-[#0B1739]"
+              }`}
+            >
+              Fikirrada
+            </button>
+          </nav>
 
-          {/* Murti, Promo QR & Reviews Compact Card */}
-          <div
-            className={`rounded-3xl p-5 sm:p-6 border flex flex-col justify-between gap-4 ${
-              darkMode
-                ? "bg-[#091E3E] border-[#4189DD]/30 text-white"
-                : "bg-white border-slate-200 text-slate-900 shadow-xs"
-            }`}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-[#165FB8] dark:text-[#7CB7FF]">
-                <SomaliStarIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>{tr("Murti Soomaaliyeed")}</span>
-              </div>
-              <blockquote className="font-quote font-bold text-lg sm:text-xl leading-snug">
-                “{tr("Afkaaga hooyo waa sharaftaada iyo aqoontaada. Ummad walba afkeeda ayay ku horumartaa.")}”
-              </blockquote>
-            </div>
-
-            <div className="flex flex-wrap gap-2.5">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => setPromoOpen(true)}
-                className="min-h-[44px] px-4 rounded-xl bg-[#4189DD] hover:bg-[#2F75CC] text-white font-head font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
-              >
-                <ImageIcon className="w-4 h-4" />
-                <span>{tr("Sawirka QR")}</span>
-              </button>
-              <button
-                type="button"
-                onClick={onOpenReviews}
-                className={`min-h-[44px] px-4 rounded-xl border font-head font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
+                onClick={() => setLangMenuOpen((v) => !v)}
+                aria-label={tr("Luqadda")}
+                aria-expanded={langMenuOpen}
+                className={`inline-flex items-center gap-1.5 min-h-[38px] px-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                   darkMode
-                    ? "bg-white/8 hover:bg-white/15 border-white/15 text-white"
-                    : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-900"
+                    ? "bg-white/6 hover:bg-white/12 border-white/12 text-white"
+                    : "bg-white hover:bg-slate-50 border-slate-200 text-slate-800"
                 }`}
               >
-                <MessageSquareText className="w-4 h-4 text-[#4189DD]" />
-                <span>{tr("Fikirrada Ardayda")}</span>
+                <Globe className="w-3.5 h-3.5 text-[#D9A126] dark:text-[#F5C542] shrink-0" />
+                <span className="uppercase">{lang}</span>
+              </button>
+              {langMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-20"
+                    onClick={() => setLangMenuOpen(false)}
+                  />
+                  <div
+                    className={`absolute end-0 mt-1.5 z-30 w-44 rounded-xl py-1.5 shadow-xl border ${
+                      darkMode
+                        ? "bg-[#0B1739] border-white/15 text-white"
+                        : "bg-white border-slate-200 text-slate-900"
+                    }`}
+                  >
+                    {(Object.keys(langNames) as Lang[]).map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => handleSelectLang(code)}
+                        className={`w-full text-start px-3 py-2 text-sm font-semibold cursor-pointer transition-colors flex items-center justify-between gap-2 ${
+                          code === lang
+                            ? darkMode
+                              ? "bg-[#F5C542]/15 text-[#F5C542]"
+                              : "bg-amber-50 text-amber-800"
+                            : darkMode
+                              ? "hover:bg-white/8"
+                              : "hover:bg-slate-50"
+                        }`}
+                      >
+                        <span>{langNames[code]}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDarkMode(!darkMode)}
+              aria-label={tr(darkMode ? "Iftiin" : "Mugdi")}
+              className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border cursor-pointer transition-colors ${
+                darkMode
+                  ? "bg-white/6 hover:bg-white/12 border-white/12 text-white"
+                  : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
+              }`}
+            >
+              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label={tr("Dejinta")}
+              className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border cursor-pointer transition-colors ${
+                darkMode
+                  ? "bg-white/6 hover:bg-white/12 border-white/12 text-white"
+                  : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Single-Screen Hero (Fits cleanly with NO long scroll) */}
+      <main className="flex-1 flex flex-col justify-center max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 gap-8 sm:gap-10">
+        <section className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left: Clean Editorial Headline + Dominant Gold CTA */}
+          <div className="lg:col-span-6 space-y-5 text-center lg:text-start">
+            <h1
+              className="font-head font-extrabold text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[1.06] tracking-tight"
+              style={{ textWrap: "balance" }}
+            >
+              {tr("Hagaha Kulliyadda")}
+              <span
+                className={`block mt-1.5 text-[clamp(1.25rem,2.4vw,1.75rem)] font-bold ${
+                  darkMode ? "text-[#F5C542]" : "text-[#B45309]"
+                }`}
+              >
+                Hel Kulliyadda Kugu Habboon
+              </span>
+            </h1>
+
+            <p
+              className={`text-[15px] sm:text-base leading-relaxed max-w-lg mx-auto lg:mx-0 ${
+                darkMode ? "text-slate-300" : "text-slate-600"
+              }`}
+            >
+              Kaga jawaab 25 ilaa 30 su’aalood oo gaagaaban si aad si daacad ah ugu ogaato 3-da kulliyadood ee kugu habboon.
+            </p>
+
+            <div
+              className={`flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1 text-xs sm:text-[13px] font-medium ${
+                darkMode ? "text-slate-400" : "text-slate-500"
+              }`}
+            >
+              <span>8 daqiiqo</span>
+              <span aria-hidden="true">·</span>
+              <span>14 kulliyadood</span>
+              <span aria-hidden="true">·</span>
+              <span>Af-Soomaali bilaash</span>
+            </div>
+
+            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+              <button
+                type="button"
+                onClick={onStartQuiz}
+                className="min-h-[52px] px-7 rounded-xl bg-[#F5C542] hover:bg-[#FFD86B] active:scale-[0.985] text-[#071029] font-head font-extrabold text-[15px] inline-flex items-center justify-center gap-2.5 shadow-[0_10px_28px_rgba(245,197,66,0.28)] cursor-pointer transition-all whitespace-nowrap"
+              >
+                <Play className="w-4 h-4 fill-[#071029]" />
+                <span>{savedResult ? "Dib u qaado Quiz" : "Bilow Imtixaanka"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onExploreFaculties}
+                className={`min-h-[52px] px-5 rounded-xl border font-head font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
+                  darkMode
+                    ? "border-white/15 bg-white/5 hover:bg-white/10 text-white"
+                    : "border-slate-300 bg-white hover:bg-slate-50 text-slate-900"
+                }`}
+              >
+                <Compass className="w-4 h-4 text-[#D9A126] dark:text-[#F5C542]" />
+                <span>14 Kulliyadood</span>
               </button>
             </div>
           </div>
+
+          {/* Right: Real Live Card (Either student's real latest result OR interactive 6-faculty deck) */}
+          <div className="lg:col-span-6">
+            {savedResult ? (
+              <div
+                className={`rounded-2xl p-5 sm:p-6 border ${
+                  darkMode
+                    ? "bg-[#0D1A3D]/90 border-white/12"
+                    : "bg-white border-slate-200 shadow-sm"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-current/10">
+                  <div>
+                    <h2 className="font-head font-bold text-base">
+                      Natiijadaadii Ugu Dambeysay
+                    </h2>
+                    <p
+                      className={`text-xs mt-0.5 ${
+                        darkMode ? "text-slate-400" : "text-slate-500"
+                      }`}
+                    >
+                      Ku keydsan qalabkaaga keliya
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onStartQuiz}
+                    className={`min-h-[36px] px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      darkMode
+                        ? "border-white/15 hover:bg-white/8 text-[#F5C542]"
+                        : "border-slate-200 hover:bg-slate-50 text-[#162B6E]"
+                    }`}
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Cusub</span>
+                  </button>
+                </div>
+
+                <div className="mt-5 flex flex-col sm:flex-row items-center gap-5">
+                  <ProgressRing
+                    percent={savedResult.topPercent}
+                    color="#F5C542"
+                    track={darkMode ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)"}
+                    size={112}
+                    stroke={9}
+                    gradientId="home-saved-ring"
+                  >
+                    <div className="text-center">
+                      <div className="font-head font-extrabold text-2xl leading-none tabular-nums">
+                        {savedResult.topPercent}%
+                      </div>
+                      <div className="text-[11px] opacity-65 mt-0.5">Top #1</div>
+                    </div>
+                  </ProgressRing>
+
+                  <div className="flex-1 w-full space-y-3">
+                    {savedResult.items.map((item, idx) => (
+                      <button
+                        key={item.fac.id}
+                        type="button"
+                        onClick={() => setPeekFaculty(item.fac)}
+                        className="w-full text-start space-y-1 group cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="font-semibold truncate group-hover:text-[#D9A126] dark:group-hover:text-[#F5C542] transition-colors">
+                            {idx + 1}. {plainFacultyName(tx(item.fac.name))}
+                          </span>
+                          <span className="font-bold tabular-nums shrink-0 text-[#D9A126] dark:text-[#F5C542]">
+                            {item.percent}%
+                          </span>
+                        </div>
+                        <div
+                          className={`h-2 rounded-full overflow-hidden ${
+                            darkMode ? "bg-white/10" : "bg-slate-200"
+                          }`}
+                        >
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${item.percent}%`,
+                              background:
+                                idx === 0
+                                  ? "#F5C542"
+                                  : idx === 1
+                                    ? "#3B82F6"
+                                    : "#10B981",
+                            }}
+                          />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`rounded-2xl p-5 border ${
+                  darkMode
+                    ? "bg-[#0D1A3D]/85 border-white/12"
+                    : "bg-white border-slate-200 shadow-sm"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <h2 className="font-head font-bold text-sm sm:text-base">
+                    Kulliyadaha ugu caansan
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={onExploreFaculties}
+                    className={`text-xs font-bold inline-flex items-center gap-1 cursor-pointer hover:underline ${
+                      darkMode ? "text-[#F5C542]" : "text-[#162B6E]"
+                    }`}
+                  >
+                    <span>Dhammaan 14</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {previewFaculties.map((f) => {
+                    const hex = argbToHex(f.color);
+                    const dark = darkenHex(hex, 0.35);
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setPeekFaculty(f)}
+                        className={`group rounded-xl p-3 border text-start flex flex-col items-start gap-2.5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] ${
+                          darkMode
+                            ? "bg-white/[0.04] hover:bg-white/[0.08] border-white/10"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200/80"
+                        }`}
+                      >
+                        <span
+                          className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                          style={{
+                            background: `linear-gradient(135deg, ${hex} 0%, ${dark} 100%)`,
+                          }}
+                        >
+                          <FacultyIcon faculty={f} size={19} />
+                        </span>
+                        <div className="min-w-0 w-full">
+                          <div className="font-head font-bold text-[12.5px] leading-snug line-clamp-2">
+                            {plainFacultyName(tx(f.name))}
+                          </div>
+                          <div
+                            className={`text-[11px] mt-0.5 tabular-nums ${
+                              darkMode ? "text-slate-400" : "text-slate-500"
+                            }`}
+                          >
+                            {f.depts.length} waaxood
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Clean 4-Card Phase Launcher Strip */}
+        <section
+          aria-label="Qaybaha app-ka"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+        >
+          <button
+            type="button"
+            onClick={onStartQuiz}
+            className={`lift rounded-xl p-4 border text-start flex flex-col gap-2 cursor-pointer ${
+              darkMode
+                ? "bg-[#0D1A3D]/80 border-white/10 hover:border-[#F5C542]/45"
+                : "bg-white border-slate-200 hover:border-amber-400 shadow-xs"
+            }`}
+          >
+            <Globe className="w-5 h-5 text-[#D9A126] dark:text-[#F5C542]" />
+            <div>
+              <div className="font-head font-bold text-sm leading-snug">
+                Af-Soomaali Bilaash
+              </div>
+              <div
+                className={`text-xs mt-0.5 ${
+                  darkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Bilow imtixaanka
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onExploreFaculties}
+            className={`lift rounded-xl p-4 border text-start flex flex-col gap-2 cursor-pointer ${
+              darkMode
+                ? "bg-[#0D1A3D]/80 border-white/10 hover:border-[#F5C542]/45"
+                : "bg-white border-slate-200 hover:border-amber-400 shadow-xs"
+            }`}
+          >
+            <GraduationCap className="w-5 h-5 text-[#D9A126] dark:text-[#F5C542]" />
+            <div>
+              <div className="font-head font-bold text-sm leading-snug">
+                14 Kulliyadood
+              </div>
+              <div
+                className={`text-xs mt-0.5 ${
+                  darkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Raadi oo sahami
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenCompare()}
+            className={`lift rounded-xl p-4 border text-start flex flex-col gap-2 cursor-pointer ${
+              darkMode
+                ? "bg-[#0D1A3D]/80 border-white/10 hover:border-[#F5C542]/45"
+                : "bg-white border-slate-200 hover:border-amber-400 shadow-xs"
+            }`}
+          >
+            <ArrowLeftRight className="w-5 h-5 text-[#D9A126] dark:text-[#F5C542]" />
+            <div>
+              <div className="font-head font-bold text-sm leading-snug">
+                Isbarbardhig
+              </div>
+              <div
+                className={`text-xs mt-0.5 ${
+                  darkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Barbardhig kulliyadaha
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenReviews}
+            className={`lift rounded-xl p-4 border text-start flex flex-col gap-2 cursor-pointer ${
+              darkMode
+                ? "bg-[#0D1A3D]/80 border-white/10 hover:border-[#F5C542]/45"
+                : "bg-white border-slate-200 hover:border-amber-400 shadow-xs"
+            }`}
+          >
+            <MessageSquareText className="w-5 h-5 text-[#D9A126] dark:text-[#F5C542]" />
+            <div>
+              <div className="font-head font-bold text-sm leading-snug">
+                Fikirrada Ardayda
+              </div>
+              <div
+                className={`text-xs mt-0.5 ${
+                  darkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Akhri khibradaha
+              </div>
+            </div>
+          </button>
         </section>
       </main>
 
-      {promoOpen && <PromoPosterModal onClose={() => setPromoOpen(false)} />}
+      {/* Faculty Quick-Peek Modal */}
+      {peekFaculty && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setPeekFaculty(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`max-w-lg w-full rounded-2xl overflow-hidden shadow-2xl border animate-rise ${
+              darkMode
+                ? "bg-[#0D1A3D] border-white/15 text-white"
+                : "bg-white border-slate-200 text-slate-900"
+            }`}
+          >
+            <div
+              className="p-5 text-white flex items-center justify-between gap-3"
+              style={{
+                background: `linear-gradient(135deg, ${argbToHex(peekFaculty.color)} 0%, ${darkenHex(argbToHex(peekFaculty.color), 0.45)} 100%)`,
+              }}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
+                  <FacultyIcon faculty={peekFaculty} size={24} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-head font-extrabold text-lg leading-snug line-clamp-2">
+                    {plainFacultyName(tx(peekFaculty.name))}
+                  </h3>
+                  <p className="text-xs text-white/80 truncate">{peekFaculty.en}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPeekFaculty(null)}
+                aria-label="Xir"
+                className="p-2 rounded-xl bg-black/25 hover:bg-black/40 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-      <Footer />
+            <div className="p-5 space-y-4">
+              <p className="text-sm leading-relaxed opacity-85">{tx(peekFaculty.desc)}</p>
+
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#D9A126] dark:text-[#F5C542] mb-1.5">
+                  <GitBranch className="w-3.5 h-3.5" />
+                  <span>{tr("Waaxaha")}</span>
+                </div>
+                <p className="text-xs sm:text-sm opacity-90">{peekFaculty.depts.join(" · ")}</p>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#D9A126] dark:text-[#F5C542] mb-1.5">
+                  <Briefcase className="w-3.5 h-3.5" />
+                  <span>{tr("Shaqooyinka laga helo")}</span>
+                </div>
+                <p className="text-xs sm:text-sm opacity-85">{txl(peekFaculty.jobs).join(" · ")}</p>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPeekFaculty(null);
+                    onStartQuiz();
+                  }}
+                  className="flex-1 min-h-[44px] rounded-xl bg-[#F5C542] hover:bg-[#FFD86B] text-[#071029] font-head font-extrabold text-sm cursor-pointer transition-colors"
+                >
+                  Bilow Imtixaanka
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const fid = peekFaculty.id;
+                    setPeekFaculty(null);
+                    onOpenCompare(fid);
+                  }}
+                  className={`min-h-[44px] px-4 rounded-xl border font-bold text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    darkMode
+                      ? "border-white/15 bg-white/8 hover:bg-white/14 text-white"
+                      : "border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-900"
+                  }`}
+                >
+                  <ArrowLeftRight className="w-4 h-4 text-[#D9A126] dark:text-[#F5C542]" />
+                  <span>Isbarbardhig</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
